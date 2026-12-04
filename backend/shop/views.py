@@ -20,7 +20,7 @@ from orders.models import Order
 from orders.serializers import OrderSerializer
 
 from .models import PriceSetting
-from .serializers import PriceSettingSerializer
+from .serializers import PriceSettingSerializer, StatusSerializer
 
 # the only allowed move for each status
 NEXT_STATUS = {"pending": "printing", "printing": "ready", "ready": "collected"}
@@ -40,7 +40,7 @@ def batches(request):
     # so the shop can print them together
     batches = (
         Order.objects.filter(status="pending", handout__isnull=False)
-        .values("handout__course_code", "handout__title")
+        .values("handout", "handout__course_code", "handout__title")
         .annotate(orders=Count("id"), total_copies=Sum("copies"))
     )
     return Response(list(batches))
@@ -50,7 +50,9 @@ def batches(request):
 @permission_classes([IsAdminUser])
 def change_status(request, pk):
     order = get_object_or_404(Order, pk=pk)
-    new_status = request.data.get("status")
+    serializer = StatusSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    new_status = serializer.validated_data["status"]
 
     if NEXT_STATUS.get(order.status) != new_status:
         return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
@@ -89,8 +91,8 @@ def prices(request):
 def stats(request):
     today = timezone.localdate()
     data = []
-    for days_ago in range(6, -1, -1):  # oldest day first
-        day = today - timedelta(days=days_ago)
+    for i in range(7):
+        day = today - timedelta(days=6 - i)  # oldest day first
         day_orders = Order.objects.filter(created_at__date=day)
         revenue = day_orders.filter(is_paid=True).aggregate(total=Sum("price"))["total"] or Decimal("0")
         data.append(

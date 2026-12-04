@@ -48,20 +48,15 @@ def predict_minutes(order, a, b):
     return max(1, a + b * sheets(order))
 
 
-def estimated_ready_at(order):
-    if order.status in ("ready", "collected"):
-        return None
-
-    # same queue as the shop queue view
+def queue_estimates():
+    # walk the shop queue in order: each order is ready after every order ahead of it
+    a, b = fit_line()
     queue = Order.objects.filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
 
-    a, b = fit_line()
-
-    # wait for every order ahead of this one, then for this one
+    estimates = {}
     total = 0
-    for other in queue:
-        total += predict_minutes(other, a, b)
-        if other.id == order.id:
-            break
-
-    return timezone.now() + timedelta(minutes=total)
+    now = timezone.now()
+    for order in queue:
+        total += predict_minutes(order, a, b)
+        estimates[order.id] = now + timedelta(minutes=total)
+    return estimates

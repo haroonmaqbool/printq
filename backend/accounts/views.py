@@ -2,7 +2,6 @@
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 #
 # Register, verify email, resend link, login, logout and current user.
-# Errors use the "detail" key, same as DRF's own error responses.
 
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
@@ -77,7 +76,7 @@ def resend_verification(request):
         except OSError:
             pass  # same reply either way
 
-    # same reply every time, so this can't be used to find out who has an account
+    # same reply either way, so nobody can check which emails are registered
     return Response({"message": "If that email has an unverified account, we sent a new link."})
 
 

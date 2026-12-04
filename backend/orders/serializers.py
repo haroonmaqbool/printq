@@ -36,7 +36,10 @@ class OrderSerializer(serializers.ModelSerializer):
         ]
 
     def get_estimated_ready_at(self, order):
-        return ready_time.estimated_ready_at(order)
+        # work out the whole queue once per request, not once per order
+        if "estimates" not in self.context:
+            self.context["estimates"] = ready_time.queue_estimates()
+        return self.context["estimates"].get(order.id)
 
     def validate_need_by(self, value):
         if value <= timezone.now():
@@ -49,7 +52,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
         if self.instance:
             # when editing, the file or handout stays the same
-            if file or handout:
+            if "file" in data or "handout" in data:
                 raise serializers.ValidationError("You can't change the file of an existing order.")
             total_pages = self.instance.total_pages
         elif file and handout:

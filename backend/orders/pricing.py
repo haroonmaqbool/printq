@@ -31,4 +31,6 @@ def next_token():
     # tokens restart from 1 every day
     today = timezone.localdate()
     last = Order.objects.filter(created_at__date=today).aggregate(Max("token"))["token__max"]
-    return (last or 0) + 1
+    if last is None:
+        last = 0
+    return last + 1

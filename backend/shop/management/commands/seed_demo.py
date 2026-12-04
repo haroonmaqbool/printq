@@ -66,7 +66,7 @@ class Command(BaseCommand):
         User.objects.create_user("shop", "shop@printq.test", "shop12345", is_staff=True, is_superuser=True)
         students = {}
         for name in ["ali", "sara", "ahmed"]:
-            students[name] = User.objects.create_user(name, name + "@student.test", "student123", is_active=True)
+            students[name] = User.objects.create_user(name, name + "@student.test", "student123")
 
         PriceSetting.get_prices()
 
@@ -77,12 +77,12 @@ class Command(BaseCommand):
         calculus.file.save("calculus_notes.pdf", ContentFile(make_pdf(8)))
         handouts = [lab, calculus]
 
-        # about 20 collected orders over the last 7 days
-        now = timezone.now()
+        # 20 collected orders over the 6 days before today
+        now = timezone.localtime()  # Karachi time, so the days match the stats page
         student_list = list(students.values())
         tokens = {}  # day number -> last token used that day
         for i in range(20):
-            days_ago = 1 + i % 7
+            days_ago = 1 + i % 6
             day = now - timedelta(days=days_ago)
             created = day.replace(hour=random.randint(9, 16), minute=random.randint(0, 59))
             tokens[days_ago] = tokens.get(days_ago, 0) + 1
@@ -110,7 +110,7 @@ class Command(BaseCommand):
                 is_paid=True,
                 printing_started_at=started,
                 ready_at=started + timedelta(minutes=minutes),
-                # created_at is auto_now_add, so create() ignores it; update() can set a past date
+                # auto_now_add ignores the date we pass, so we set it with update()
                 created_at=created,
             )
 
