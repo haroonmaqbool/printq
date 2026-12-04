@@ -36,7 +36,6 @@ venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 python manage.py migrate
-python manage.py seed_demo
 python manage.py runserver
 ```
 
@@ -67,14 +66,10 @@ Black-and-white printing defaults to PKR 10 per page per copy. Colour and bindin
 
 Active order, queue, notification, and quote screens check Django again about every five seconds. Polling pauses in hidden tabs and refreshes when users return to them.
 
-## Demo accounts
+## Local accounts
 
-`seed_demo` adds demo accounts, orders, notifications, and pricing. It installs the bundled sample handouts and generates sample order PDFs into the local media folder so the download flow works on a fresh clone.
-
-The frontend artwork is bundled with the app. See [demo media](backend/demo_media) for the synthetic PDFs and a sample file for testing uploads.
-
-- Shop: `shop` / `shop12345` (can also log in to /admin)
-- Students: `ali`, `sara`, `ahmed` / `student123`
+- Students can register in the frontend and use the verification link printed in the Django terminal.
+- To try the print shop locally, run `python manage.py createsuperuser` from `backend` and sign in to the frontend with that account.
 
 ## Folders
 
