@@ -1,0 +1,187 @@
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles the walkthrough, sample screens, and motion between stages. */
+
+body:has(.print-preview[open]) { overflow: hidden; }
+
+.print-preview {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2rem), 48rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 24px 64px #17271d35;
+}
+.print-preview[open] { animation: preview-enter var(--motion-enter) ease-out both; }
+.print-preview::backdrop { background: #16241d65; backdrop-filter: blur(4px); }
+.print-preview-panel { padding: clamp(1rem, 3vw, 2rem); }
+
+.preview-heading, .preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.preview-heading { align-items: start; }
+.preview-heading h2 { font: 500 clamp(1.7rem, 4vw, 2.45rem)/1.14 var(--serif); letter-spacing: -.045em; }
+.preview-heading p { margin-top: .25rem; color: var(--muted); line-height: 1.45; }
+.preview-close { flex: none; width: 44px; padding: 0; font: 400 1.5rem/1 var(--sans); }
+
+.preview-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  margin-top: clamp(.85rem, 3vw, 1.5rem);
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.preview-stages button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  min-width: 0;
+  padding: .35rem .25rem;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.preview-stages button:hover, .preview-stages button[aria-current] { background: var(--sage); color: var(--emerald-dark); }
+.preview-step-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 600 .68rem/1 var(--mono);
+}
+[aria-current] .preview-step-number { border-color: var(--emerald-dark); background: var(--emerald-dark); color: var(--white); }
+
+.preview-content {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-block: 1.1rem;
+}
+.preview-copy h3 { font: 500 clamp(1.4rem, 3vw, 2rem)/1.15 var(--serif); letter-spacing: -.035em; }
+.preview-copy p { margin-top: .55rem; color: var(--muted); line-height: 1.5; }
+.preview-stage-enter { animation: preview-enter var(--motion-enter) ease-out both; }
+
+.demo-screen {
+  min-width: 0;
+  min-height: 232px;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.demo-screen-title, .demo-file, .demo-quote { display: flex; align-items: center; gap: .5rem; }
+.demo-screen-title { gap: .55rem; margin-bottom: .65rem; font-size: .93rem; }
+.demo-screen-title h4 { margin: 0; font: inherit; font-weight: 900; }
+.demo-screen-title svg, .demo-file svg { color: var(--emerald-dark); }
+.demo-file {
+  min-width: 0;
+  padding: .55rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+.demo-file span, .demo-quote small { display: block; color: var(--muted); font-size: .76rem; }
+.demo-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  margin-block: .55rem;
+  font-size: .78rem;
+}
+.demo-settings div { padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 7px; background: var(--white); }
+.demo-settings dt { color: var(--muted); }
+.demo-settings dd { margin: .12rem 0 0; font-weight: 700; }
+.demo-quote {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: .5rem .65rem;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--emerald-dark);
+  font-size: .8rem;
+}
+.demo-quote strong { font: 700 .82rem/1.35 var(--mono); }
+
+.demo-current-status { margin-block: .5rem; }
+.demo-status-tag {
+  display: inline-block;
+  padding: .2rem .5rem;
+  border-radius: 6px;
+  background: var(--sage);
+  color: var(--emerald-dark);
+  font-size: .76rem;
+  font-weight: 900;
+}
+.demo-status-tag[data-ready="true"], .demo-pickup-card { background: var(--amber); color: var(--amber-ink); }
+.demo-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0 0 .6rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.25;
+}
+.demo-timeline li { padding-top: .35rem; border-top: 3px solid var(--line); }
+.demo-timeline li[data-reached="true"] { border-color: var(--emerald); }
+.demo-timeline [aria-current] { color: var(--emerald-dark); font-weight: 900; }
+.demo-play { min-height: 44px; padding: .3rem .6rem; font-size: .8rem; }
+.demo-play svg { font-size: .9rem; }
+
+.demo-pickup-card {
+  margin-bottom: .6rem;
+  padding: .65rem;
+  border-radius: 8px;
+  text-align: center;
+  font-size: .81rem;
+}
+.demo-pickup-card strong { display: block; margin-block: .15rem; font: 650 2.3rem/1 var(--mono); }
+.preview-footer { padding-top: .75rem; border-top: 1px solid var(--line); }
+.preview-footer button { min-height: 44px; }
+.preview-footer .button-text { background: transparent; }
+.preview-footer button:disabled { visibility: hidden; }
+
+@keyframes preview-enter {
+  from { opacity: .35; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+  .preview-content { grid-template-columns: 1fr; gap: .7rem; }
+  .preview-stages button { gap: .2rem; font-size: .76rem; }
+  .preview-step-number { width: 1rem; height: 1rem; font-size: .6rem; }
+  .preview-copy p { font-size: .91rem; }
+  .demo-screen { min-height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-preview[open], .preview-stage-enter { animation: none; }
+}

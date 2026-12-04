@@ -1,89 +1,125 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Small demo on the home page of an order going queued, printing, ready.
+// A modal walkthrough of a sample print order, from upload through collection.
 
-import { useEffect, useState } from "react";
 import { Icon } from "../../shared/ui/Icon.jsx";
+import { DemoOrderTracking } from "./DemoOrderTracking.jsx";
+import "./print-preview.css";
 
-const stages = [
-  { label: "Queued", status: "In the queue", detail: "The print shop has received your order." },
-  { label: "Printing", status: "Printing", detail: "The print shop is working on your order." },
-  { label: "Ready", status: "Ready for pickup", detail: "Show this token at the print shop." },
+const steps = [
+  {
+    label: "Send file",
+    title: "Send your file",
+    description: "Upload a PDF or choose a shared class handout. Set the page range, copies, and print options. Review the quote before placing your order.",
+  },
+  {
+    label: "Track order",
+    title: "Follow your order",
+    description: "My Orders shows your order status and an estimated ready time when available. You’ll get a notification when the shop marks your prints ready.",
+  },
+  {
+    label: "Pick up",
+    title: "Pick up at the counter",
+    description: "Show your pickup token at the campus print shop. Pay in cash when you collect your prints.",
+  },
 ];
 
-const readyStage = stages.length - 1;
+function SamplePrintSettings() {
+  return (
+    <div className="demo-screen" aria-label="Example new print order">
+      <div className="demo-screen-title"><Icon name="upload" /><h4>New print order</h4></div>
+      <div className="demo-file">
+        <Icon name="file" />
+        <div><strong>CS-301 Lab Manual.pdf</strong><span>PDF upload · 24 pages</span></div>
+      </div>
+      <dl className="demo-settings">
+        <div><dt>Pages</dt><dd>1–24</dd></div>
+        <div><dt>Copies</dt><dd>2</dd></div>
+        <div><dt>Colour</dt><dd>B&amp;W</dd></div>
+      </dl>
+      <div className="demo-quote">
+        <span>Example quote<small>Cash at pickup</small></span>
+        <strong>PKR 480.00</strong>
+      </div>
+    </div>
+  );
+}
 
-export function PrintPreview() {
-  const [stageIndex, setStageIndex] = useState(readyStage);
-  const [playing, setPlaying] = useState(false);
-  const stage = stages[stageIndex];
+function SamplePickup() {
+  return (
+    <div className="demo-screen" aria-label="Example pickup">
+      <div className="demo-screen-title"><Icon name="pickup" /><h4>Ready for pickup</h4></div>
+      <div className="demo-pickup-card">
+        <span>Pickup token</span>
+        <strong>084</strong>
+        <p>CS-301 Lab Manual.pdf</p>
+      </div>
+      <div className="demo-quote"><span>Cash due at pickup</span><strong>PKR 480.00</strong></div>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    if (!playing || stageIndex === readyStage) return;
+const examples = [SamplePrintSettings, DemoOrderTracking, SamplePickup];
 
-    const timer = window.setTimeout(() => {
-      const nextStage = stageIndex + 1;
-      setStageIndex(nextStage);
-      if (nextStage === readyStage) setPlaying(false);
-    }, 1600);
-
-    return () => window.clearTimeout(timer);
-  }, [playing, stageIndex]);
-
-  function togglePreview() {
-    if (playing) {
-      setPlaying(false);
-      return;
-    }
-
-    setStageIndex(0);
-    setPlaying(true);
-  }
+export function PrintPreview({ dialogRef, stepIndex, onStepChange }) {
+  const step = steps[stepIndex];
+  const Example = examples[stepIndex];
+  const lastStep = stepIndex === steps.length - 1;
 
   return (
-    <section id="print-preview" className="print-preview" aria-labelledby="preview-heading" tabIndex={-1}>
-      <div className="preview-heading">
-        <h2 id="preview-heading">Print job demo</h2>
-        <button className="preview-play" type="button" onClick={togglePreview}>
-          <Icon name={playing ? "stop" : "play"} />
-          {playing ? "Stop preview" : "Play preview"}
-        </button>
-      </div>
-
-      <div className="ticket">
-        <div className="ticket-file">
-          <span className="ticket-icon"><Icon name="file" /></span>
+    <dialog ref={dialogRef} className="print-preview" aria-labelledby="preview-heading"
+      aria-describedby="preview-description"
+      onClose={() => onStepChange(null)}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialogRef.current.close();
+      }}>
+      <div className="print-preview-panel">
+        <header className="preview-heading">
           <div>
-            <h3>CS-301 Lab Manual.pdf</h3>
-            <p>24 pages · Double-sided · B&amp;W</p>
+            <h2 id="preview-heading">From PDF to pickup</h2>
+            <p id="preview-description">Walk through a sample print order.</p>
           </div>
-        </div>
-        <div className="ticket-pickup">
-          <div aria-live="polite" aria-atomic="true">
-            <div key={stage.label} className="ticket-status">
-              <span className="status-badge" data-stage={stage.label}>{stage.status}</span>
-              <p>{stage.detail}</p>
-            </div>
-          </div>
-          <div className="ticket-token">
-            <span>Pickup token</span>
-            <strong>084</strong>
-          </div>
-        </div>
-      </div>
-
-      <div className="preview-stages" role="group" aria-label="Preview a print job stage">
-        {stages.map(({ label }, index) => (
-          <button key={label} type="button" aria-pressed={index === stageIndex} onClick={() => {
-            setPlaying(false);
-            setStageIndex(index);
-          }}>
-            <span className="stage-dot" />
-            {label}
+          <button className="button button-outline preview-close" type="button" aria-label="Close demo"
+            onClick={() => dialogRef.current.close()}>
+            <span aria-hidden="true">×</span>
           </button>
-        ))}
+        </header>
+
+        {step && (
+          <>
+            <div className="preview-stages" role="group" aria-label="Demo steps">
+              {steps.map(({ label }, index) => (
+                <button key={label} type="button" aria-current={index === stepIndex ? "step" : undefined}
+                  onClick={() => onStepChange(index)}>
+                  <span className="preview-step-number" aria-hidden="true">{index + 1}</span>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="preview-content">
+              <div className="preview-copy" aria-live="polite" aria-atomic="true">
+                <div className="preview-stage-enter" key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
+              </div>
+              <div className="preview-stage-enter" key={step.label}><Example /></div>
+            </div>
+            <footer className="preview-footer">
+              <button className="button button-text" type="button" disabled={stepIndex === 0}
+                onClick={() => onStepChange(stepIndex - 1)}>Back</button>
+              <button className="button button-primary" type="button" onClick={() => {
+                if (lastStep) dialogRef.current.close();
+                else onStepChange(stepIndex + 1);
+              }}>
+                {lastStep ? "Done" : "Next"}
+                {!lastStep && <Icon name="arrow" />}
+              </button>
+            </footer>
+          </>
+        )}
       </div>
-    </section>
+    </dialog>
   );
 }

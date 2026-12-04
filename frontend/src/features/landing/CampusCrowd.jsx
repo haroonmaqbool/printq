@@ -4,7 +4,6 @@
 // People with chat bubbles on the home page (just decoration).
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../../shared/ui/Icon.jsx";
 import "./campus-crowd.css";
 
 // Open Peeps by Pablo Stanley (CC0), https://www.openpeeps.com/
@@ -106,13 +105,6 @@ export function CampusCrowd() {
 
   return (
     <div className="campus-scene" ref={sceneRef} data-playing={playing}>
-      <div className="page-width campus-scene-controls">
-        <a className="campus-pickup" href="#print-preview">
-          <Icon name="pickup" />
-          <span>Sample pickup</span>
-          <strong>084</strong>
-        </a>
-      </div>
       <div className="campus-crowd" aria-hidden="true">
         {rows.map((row) => <CrowdLane key={row.lane} {...row} />)}
       </div>
