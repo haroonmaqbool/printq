@@ -17,10 +17,6 @@ class Order(models.Model):
         ("staple", "Staple"),
         ("spiral", "Spiral"),
     ]
-    PAYMENT_CHOICES = [
-        ("cash", "Cash at pickup"),
-        ("online", "Pay online"),
-    ]
 
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="orders")
 
@@ -43,9 +39,7 @@ class Order(models.Model):
     token = models.PositiveIntegerField()  # restarts from 1 every day
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
 
-    payment_method = models.CharField(max_length=10, choices=PAYMENT_CHOICES, default="cash")
-    is_paid = models.BooleanField(default=False)
-    payment_ref = models.CharField(max_length=255, blank=True)  # Stripe session id
+    is_paid = models.BooleanField(default=False)  # cash, paid when the student collects
 
     # filled in when the shop changes the status, used by the ready time prediction
     printing_started_at = models.DateTimeField(null=True, blank=True)
@@ -59,7 +53,3 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order #{self.id} (token {self.token})"
-
-    def is_printable(self):
-        # unpaid online orders wait until the student pays
-        return self.payment_method == "cash" or self.is_paid

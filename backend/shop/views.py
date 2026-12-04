@@ -29,23 +29,17 @@ NEXT_STATUS = {"pending": "printing", "printing": "ready", "ready": "collected"}
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def queue(request):
-    # unpaid online orders are not shown until the student pays
-    orders = (
-        Order.objects.filter(status__in=["pending", "printing"])
-        .exclude(payment_method="online", is_paid=False)
-        .order_by("need_by", "created_at")
-    )
+    orders = Order.objects.filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
     return Response(OrderSerializer(orders, many=True).data)
 
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def batches(request):
-    # pending orders of the same handout, so the shop can print them together
-    # group by handout and count, like GROUP BY in SQL
+    # pending handout orders grouped by handout (like GROUP BY in SQL),
+    # so the shop can print them together
     batches = (
         Order.objects.filter(status="pending", handout__isnull=False)
-        .exclude(payment_method="online", is_paid=False)
         .values("handout__course_code", "handout__title")
         .annotate(orders=Count("id"), total_copies=Sum("copies"))
     )
@@ -60,8 +54,6 @@ def change_status(request, pk):
 
     if NEXT_STATUS.get(order.status) != new_status:
         return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
-    if new_status == "printing" and not order.is_printable():
-        return Response({"detail": "This order is not paid yet."}, status=status.HTTP_400_BAD_REQUEST)
 
     order.status = new_status
     if new_status == "printing":
@@ -70,8 +62,8 @@ def change_status(request, pk):
     elif new_status == "ready":
         order.ready_at = timezone.now()
         notify(order.student, f"{order} is ready for pickup.", order)
-    elif new_status == "collected" and order.payment_method == "cash":
-        order.is_paid = True  # cash is paid when the student collects
+    elif new_status == "collected":
+        order.is_paid = True  # the student pays cash when collecting
     order.save()
     return Response(OrderSerializer(order).data)
 

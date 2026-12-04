@@ -9,7 +9,7 @@ from .models import PriceSetting
 
 
 class PriceSettingSerializer(serializers.ModelSerializer):
-    # the model validators (minimum 0.01) are applied automatically, so 0 or negative gives 400
+    # the model validators reject 0 and negative prices
     class Meta:
         model = PriceSetting
         fields = ["bw_per_page", "color_per_page", "staple_price", "spiral_price", "updated_at"]

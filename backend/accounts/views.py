@@ -75,7 +75,7 @@ def resend_verification(request):
         try:
             send_verification_email(user)
         except OSError:
-            pass  # the reply below is the same anyway
+            pass  # same reply either way
 
     # same reply every time, so this can't be used to find out who has an account
     return Response({"message": "If that email has an unverified account, we sent a new link."})

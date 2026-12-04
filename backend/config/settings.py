@@ -30,7 +30,6 @@ INSTALLED_APPS = [
     "corsheaders",
     "accounts",
     "orders",
-    "payments",
     "handouts",
     "notifications",
     "shop",
@@ -114,6 +113,3 @@ if EMAIL_HOST_USER:
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
     DEFAULT_FROM_EMAIL = "printq@localhost"
-
-# payment gateways reject very small amounts, so smaller orders are cash only (PKR)
-MIN_ONLINE_PAYMENT = 200

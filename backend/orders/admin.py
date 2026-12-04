@@ -8,5 +8,5 @@ from .models import Order
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "token", "student", "status", "payment_method", "is_paid", "price", "need_by"]
-    list_filter = ["status", "payment_method", "is_paid"]
+    list_display = ["id", "token", "student", "status", "is_paid", "price", "need_by"]
+    list_filter = ["status", "is_paid"]

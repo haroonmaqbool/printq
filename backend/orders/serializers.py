@@ -3,7 +3,6 @@
 #
 # Checks order forms and works out the price on the server.
 
-from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -26,7 +25,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = [
             "id", "student", "file", "file_name", "handout", "handout_title", "handout_course",
             "total_pages", "page_from", "page_to", "copies", "color", "double_sided", "binding",
-            "need_by", "price", "token", "status", "payment_method", "is_paid",
+            "need_by", "price", "token", "status", "is_paid",
             "printing_started_at", "ready_at", "created_at", "updated_at",
         ]
         read_only_fields = [
@@ -63,15 +62,8 @@ class OrderSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Pages must be from 1 to {total_pages}, and 'from' can't be after 'to'.")
 
         pages = page_to - page_from + 1
-        price = calculate_price(pages, data["copies"], data.get("color", False), data.get("binding", "none"))
-
-        if data.get("payment_method") == "online" and price < settings.MIN_ONLINE_PAYMENT:
-            raise serializers.ValidationError(
-                f"Online payment needs at least Rs {settings.MIN_ONLINE_PAYMENT}. Choose cash instead."
-            )
-
         data["total_pages"] = total_pages
-        data["price"] = price
+        data["price"] = calculate_price(pages, data["copies"], data.get("color", False), data.get("binding", "none"))
         return data
 
     def create(self, data):
