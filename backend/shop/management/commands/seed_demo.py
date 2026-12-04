@@ -7,6 +7,7 @@
 import io
 import random
 from datetime import timedelta
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
@@ -19,6 +20,9 @@ from notifications.notify import notify_shop
 from orders.models import Order
 from orders.pricing import calculate_price
 from shop.models import PriceSetting
+
+
+DEMO_MEDIA = Path(__file__).resolve().parents[3] / "demo_media"
 
 
 def make_pdf(pages):
@@ -72,9 +76,9 @@ class Command(BaseCommand):
 
         # handouts
         lab = Handout(uploaded_by=students["ali"], course_code="CS-301", title="Lab Manual", total_pages=12)
-        lab.file.save("lab_manual.pdf", ContentFile(make_pdf(12)))
+        lab.file.save("lab_manual.pdf", ContentFile((DEMO_MEDIA / "lab_manual.pdf").read_bytes()))
         calculus = Handout(uploaded_by=students["sara"], course_code="MATH-201", title="Calculus Notes", total_pages=8)
-        calculus.file.save("calculus_notes.pdf", ContentFile(make_pdf(8)))
+        calculus.file.save("calculus_notes.pdf", ContentFile((DEMO_MEDIA / "calculus_notes.pdf").read_bytes()))
         handouts = [lab, calculus]
 
         # 20 collected orders over the 6 days before today

@@ -25,7 +25,7 @@ Built with React, Django REST Framework and SQLite.
 
 ## How to run
 
-You need Python 3.12 or newer and Node.js.
+You need Python 3.12 or newer and Node.js 20 or newer. Run the backend and frontend in separate terminals.
 
 Backend:
 
@@ -46,7 +46,7 @@ Frontend:
 
 ```
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -69,7 +69,9 @@ Active order, queue, notification, and quote screens check Django again about ev
 
 ## Demo accounts
 
-`seed_demo` adds some demo data so the queue and charts aren't empty.
+`seed_demo` adds demo accounts, orders, notifications, and pricing. It installs the bundled sample handouts and generates sample order PDFs into the local media folder so the download flow works on a fresh clone.
+
+The frontend artwork is bundled with the app. See [demo media](backend/demo_media) for the synthetic PDFs and a sample file for testing uploads.
 
 - Shop: `shop` / `shop12345` (can also log in to /admin)
 - Students: `ali`, `sara`, `ahmed` / `student123`
