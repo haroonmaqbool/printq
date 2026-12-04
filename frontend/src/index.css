@@ -1,0 +1,23 @@
+/* PrintQ - Web Application Development course project */
+/* Team: Haroon Maqbool, Muhammad */
+
+:root {
+  --primary: #1f6feb;
+  --text: #1c1c1c;
+  --muted: #6b6b6b;
+  --bg: #f6f7f9;
+  --white: #ffffff;
+  --danger: #d1242f;
+  --success: #1a7f37;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
