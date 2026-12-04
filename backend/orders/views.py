@@ -1,7 +1,9 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
+from django.db import transaction
 from django.http import FileResponse, Http404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -12,7 +14,7 @@ from notifications.notify import notify_shop
 
 from .models import Order
 from .pricing import calculate_price
-from .serializers import OrderSerializer, QuoteSerializer
+from .serializers import OrderSerializer, PdfCheckSerializer, QuoteSerializer
 
 
 class OrderViewSet(ModelViewSet):
@@ -52,9 +54,14 @@ class OrderViewSet(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         order = self.get_changeable_order()
-        if order.file:
-            order.file.delete(save=False)  # only the order's own upload, never a handout file
-        order.delete()
+        with transaction.atomic():
+            # Claim the pending row before deleting so printing cannot start in between.
+            claimed = Order.objects.filter(pk=order.pk, status="pending").update(updated_at=timezone.now())
+            if not claimed:
+                raise ValidationError({"detail": "You can only change an order while it is pending."})
+            order.delete()
+            if order.file:
+                transaction.on_commit(lambda: order.file.delete(save=False), robust=True)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])
@@ -70,6 +77,14 @@ class OrderViewSet(ModelViewSet):
         except FileNotFoundError:
             raise Http404("This order has no file.")
         return FileResponse(file, as_attachment=True, filename=stored_file.name.split("/")[-1])
+
+    @action(detail=False, methods=["post"], url_path="check-pdf")
+    def check_pdf(self, request):
+        if request.user.is_staff:
+            raise PermissionDenied("Only students can check a PDF for ordering.")
+        serializer = PdfCheckSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response({"total_pages": serializer.validated_data["total_pages"]})
 
     @action(detail=False, methods=["post"])
     def quote(self, request):

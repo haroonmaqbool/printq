@@ -1,0 +1,27 @@
+/*
+ * Viva: Styles order cards, prices and pickup tokens in the student screens.
+ * The card layout reflows on phones, and pickup tokens use consistent-width digits for easy comparison.
+ */
+
+.order-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(8rem, max-content);
+  align-items: center; gap: 1rem; padding: .95rem 1.1rem;
+}
+.order-card-main { min-width: 0; display: flex; align-items: center; gap: .8rem; }
+.order-card h3 { overflow-wrap: anywhere; }
+.order-card h3 a { display: inline-flex; min-height: 36px; align-items: center; color: var(--emerald-dark); }
+.order-card-main p, .order-card-status > span:last-child, .order-card-price > span { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.order-card-status, .order-card-price { display: grid; gap: .3rem; justify-items: start; }
+.order-card-price { justify-items: end; }
+.order-card-price b, .pickup-token-number { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pickup-summary { background: #f0f5ec; }
+.pickup-summary h2 { font-size: 1rem; }
+.pickup-summary p { margin-bottom: .55rem; color: var(--muted); line-height: 1.35; }
+.pickup-token-number { display: block; margin-block: .3rem; color: var(--emerald-dark); font-size: 2.45rem; }
+.order-card h3 a:hover { text-decoration: underline; }
+
+@media (max-width: 550px) {
+  .order-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+  .order-card-main { grid-column: 1 / -1; }
+  .order-card-price { text-align: right; }
+}

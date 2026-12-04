@@ -79,6 +79,26 @@ class OrderSerializer(serializers.ModelSerializer):
         data["token"] = next_token()
         return super().create(data)
 
+    def update(self, instance, validated_data):
+        updated = Order.objects.filter(pk=instance.pk, status="pending").update(
+            **validated_data, updated_at=timezone.now(),
+        )
+        if not updated:
+            raise serializers.ValidationError({"detail": "You can only change an order while it is pending."})
+        instance.refresh_from_db()
+        return instance
+
+
+class PdfCheckSerializer(serializers.Serializer):
+    file = serializers.FileField()
+
+    def validate(self, data):
+        try:
+            data["total_pages"] = count_pdf_pages(data["file"])
+        except serializers.ValidationError as error:
+            raise serializers.ValidationError({"file": error.detail}) from error
+        return data
+
 
 class QuoteSerializer(serializers.Serializer):
     # live price preview for the new order form
