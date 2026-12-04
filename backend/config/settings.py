@@ -87,6 +87,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"  # collectstatic puts the admin CSS here when deploying
 
 # uploaded PDFs, only served through the API (not public)
 MEDIA_ROOT = BASE_DIR / "media"
