@@ -6,6 +6,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from . import ready_time
 from .models import Order
 from .pdf import count_pdf_pages
 from .pricing import calculate_price, next_token
@@ -19,6 +20,7 @@ class OrderSerializer(serializers.ModelSerializer):
     file_name = serializers.CharField(source="file.name", read_only=True)
     handout_title = serializers.CharField(source="handout.title", default=None, read_only=True)
     handout_course = serializers.CharField(source="handout.course_code", default=None, read_only=True)
+    estimated_ready_at = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -26,12 +28,15 @@ class OrderSerializer(serializers.ModelSerializer):
             "id", "student", "file", "file_name", "handout", "handout_title", "handout_course",
             "total_pages", "page_from", "page_to", "copies", "color", "double_sided", "binding",
             "need_by", "price", "token", "status", "is_paid",
-            "printing_started_at", "ready_at", "created_at", "updated_at",
+            "printing_started_at", "ready_at", "estimated_ready_at", "created_at", "updated_at",
         ]
         read_only_fields = [
             "total_pages", "price", "token", "status", "is_paid",
             "printing_started_at", "ready_at", "created_at", "updated_at",
         ]
+
+    def get_estimated_ready_at(self, order):
+        return ready_time.estimated_ready_at(order)
 
     def validate_need_by(self, value):
         if value <= timezone.now():
