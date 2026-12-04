@@ -1,0 +1,54 @@
+# PrintQ - Web Application Development course project
+# Team: Haroon Maqbool, Muhammad
+#
+# Checks the data sent by the register, login and resend forms.
+
+from django.contrib.auth.models import User
+from rest_framework import serializers
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+    confirm_password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "password", "confirm_password"]
+        extra_kwargs = {"email": {"required": True, "allow_blank": False}}
+
+    def validate_username(self, value):
+        # "Ali" and "ali" count as the same username
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError("A user with that username already exists.")
+        return value
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return value
+
+    def validate(self, data):
+        if data["password"] != data["confirm_password"]:
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        return data
+
+    def create(self, validated_data):
+        validated_data.pop("confirm_password")
+        # the account stays inactive until the email link is clicked
+        return User.objects.create_user(**validated_data, is_active=False)
+
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField()
+
+
+class ResendVerificationSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class UserSerializer(serializers.ModelSerializer):
+    # is_staff tells React if this user is the shop or a student
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "is_staff"]
