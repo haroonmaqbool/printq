@@ -1,9 +1,11 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 #
-# Prices serializer, used by the prices page.
+# Serializers for the prices page and the status change.
 
 from rest_framework import serializers
+
+from orders.models import Order
 
 from .models import PriceSetting
 
@@ -21,3 +23,7 @@ class PriceSettingSerializer(serializers.ModelSerializer):
             "staple_price": {"required": True},
             "spiral_price": {"required": True},
         }
+
+
+class StatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Order.STATUS_CHOICES)
