@@ -1,79 +1,46 @@
 # PrintQ
 
-A web app for the campus photocopy shop. Students upload a PDF (or pick a class handout), choose pages, copies, colour and binding, see the price and get a token number. The shop sees a queue sorted by when students need their prints and updates each order until it is collected.
+Our final project for CSCS342 Web Application Development.
 
-**Course:** CSCS342 Web Application Development
-
-**Group members**
+Group members:
 - Haroon Maqbool (271047778)
 - Muhammad Bin Saleem (271048371)
 
-## Tech stack
+PrintQ is an ordering system for the photocopy shop on campus. Before exams there is always a long line at the shop, and half the class is usually printing the same lab manual. With PrintQ a student uploads their PDF (or picks a handout someone in their class already uploaded), picks the pages, copies, colour and binding, and gets a token number. The shop gets a queue sorted by when each student needs their prints, and the student gets a notification when the order is ready to collect.
 
-- Frontend: React, CSS3, Fetch API, React Router
-- Backend: Django, Django REST Framework
-- Database: SQLite
-- Version control: Git and GitHub
+Built with React, Django REST Framework and SQLite.
 
-## Features
+## What it does
 
-| Course requirement | In PrintQ |
-|---|---|
-| Authentication | Register, login, logout with token authentication. Student and shop roles |
-| CRUD | Orders (create, view, edit, delete), handouts, shop prices, notifications |
-| API integration | React talks to the Django REST API |
-| Database | SQLite through Django models |
-| Form validation | Checked in React and again in the serializers |
-| Navigation routing | React Router with student-only and shop-only pages |
-| Error handling | Clear error messages for every failed request |
-| Responsive design | Works on phone, tablet and laptop |
-| Email verification | New accounts must click the emailed link before logging in |
-| File uploading | PDF upload with type, size and page count checks |
-| Charts | Orders and revenue for the last 7 days on the shop stats page |
-| Notifications | Students are told when their order is printing and ready, the shop is told about new orders |
-| AI/ML | Predicts when an order will be ready using linear regression on past orders |
-| Payment | Cash at pickup. Online payment is coming soon |
+- Register and login, with email verification before the first login
+- Upload a PDF, choose a page range, copies, colour, double sided and binding, and see the price
+- Edit or delete an order while it is still pending
+- Shared class handouts that can be searched by course code (e.g. CS-301)
+- Shop queue sorted by need-by time, with handout orders grouped into batches
+- Shop moves each order from pending to printing, ready and collected
+- Notifications for students and the shop
+- Shop can change the prices and see orders and revenue for the last 7 days
+- Estimated ready time for each order, using linear regression on how long past orders took
+- Payment is cash at pickup for now, online payment is coming soon
 
-## Project structure
+## How to run
 
-```
-backend/
-  config/          settings and main urls
-  accounts/        register, email verification, login, logout
-  orders/          orders, PDF check, price, token, ready time prediction
-  handouts/        shared class handouts
-  shop/            queue, batches, status changes, prices, stats, demo data
-  notifications/   notifications for students and the shop
-frontend/
-  src/             React app
-```
-
-## Running the backend
+Backend:
 
 ```
 cd backend
 python -m venv venv
-venv\Scripts\activate            (Windows)
-source venv/bin/activate         (Mac / Linux)
+venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env           (Windows, or: cp .env.example .env)
+copy .env.example .env
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
 ```
 
-The API runs at http://localhost:8000/api/. Verification emails are printed in the terminal unless Gmail details are set in `.env`.
+On Mac/Linux use `source venv/bin/activate` and `cp` instead of `copy`.
 
-### Demo logins (after `seed_demo`)
-
-| Role | Username | Password |
-|---|---|---|
-| Shop | shop | shop12345 |
-| Student | ali, sara, ahmed | student123 |
-
-The shop account can also open the Django admin at http://localhost:8000/admin/.
-
-## Running the frontend
+Frontend:
 
 ```
 cd frontend
@@ -81,35 +48,61 @@ npm install
 npm run dev
 ```
 
-Opens at http://localhost:5173.
+The backend runs on http://localhost:8000 and the frontend on http://localhost:5173.
 
-## API endpoints
+While testing, the verification email is printed in the backend terminal. To send real emails put a Gmail address and app password in `backend/.env`.
 
-All endpoints are under `/api/`. After login send the header `Authorization: Token <token>`.
+## Demo accounts
 
-| Method | Endpoint | Who |
-|---|---|---|
-| POST | `auth/register/` | Anyone |
-| GET | `auth/verify/<uid>/<token>/` | Anyone |
-| POST | `auth/resend-verification/` | Anyone |
-| POST | `auth/login/` | Anyone |
-| POST | `auth/logout/` | Logged in |
-| GET | `auth/me/` | Logged in |
-| GET, POST | `orders/` | Student (shop sees all) |
-| GET, PUT, DELETE | `orders/<id>/` | Owner (edit and delete only while pending) |
-| GET | `orders/<id>/file/` | Owner or shop |
-| POST | `orders/quote/` | Logged in |
-| GET, POST | `handouts/?course=CS-301` | Logged in |
-| DELETE | `handouts/<id>/` | Uploader |
-| GET | `handouts/<id>/file/` | Logged in |
-| GET | `notifications/?unread=true` | Logged in |
-| PATCH | `notifications/<id>/read/` | Owner |
-| GET | `shop/queue/` | Shop |
-| GET | `shop/batches/` | Shop |
-| PATCH | `shop/orders/<id>/status/` | Shop |
-| GET, PUT | `shop/prices/` | Anyone reads, shop edits |
-| GET | `shop/stats/` | Shop |
+`seed_demo` adds some demo data so the queue and charts aren't empty.
+
+- Shop: `shop` / `shop12345` (can also log in to /admin)
+- Students: `ali`, `sara`, `ahmed` / `student123`
+
+## Folders
+
+```
+backend/
+  config/          settings and urls
+  accounts/        register, email verification, login
+  orders/          orders, price, PDF check, ready time prediction
+  handouts/        class handouts
+  shop/            queue, status, prices, stats
+  notifications/   notifications
+frontend/          React app
+```
+
+## API
+
+Everything is under `/api/`. After logging in, send `Authorization: Token <your token>` with each request.
+
+```
+auth/register/                 POST
+auth/verify/<uid>/<token>/     GET
+auth/resend-verification/      POST
+auth/login/                    POST
+auth/logout/                   POST
+auth/me/                       GET
+
+orders/                        GET, POST
+orders/<id>/                   GET, PUT, DELETE
+orders/<id>/file/              GET
+orders/quote/                  POST
+
+handouts/?course=CS-301        GET, POST
+handouts/<id>/                 DELETE
+handouts/<id>/file/            GET
+
+notifications/?unread=true     GET
+notifications/<id>/read/       PATCH
+
+shop/queue/                    GET
+shop/batches/                  GET
+shop/orders/<id>/status/       PATCH
+shop/prices/                   GET, PUT
+shop/stats/                    GET
+```
 
 ## Screenshots
 
-Coming with the frontend.
+Will be added once the frontend is done.
