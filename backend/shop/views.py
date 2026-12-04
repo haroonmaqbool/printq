@@ -1,0 +1,111 @@
+# PrintQ - CSCS342 Web Application Development
+# Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+#
+# Shop side: print queue, handout batches, status changes, prices and stats.
+
+from datetime import timedelta
+from decimal import Decimal
+
+from django.db.models import Count, Sum
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+
+from notifications.notify import notify
+from orders.models import Order
+from orders.serializers import OrderSerializer
+
+from .models import PriceSetting
+from .serializers import PriceSettingSerializer
+
+# the only allowed move for each status
+NEXT_STATUS = {"pending": "printing", "printing": "ready", "ready": "collected"}
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def queue(request):
+    # unpaid online orders are not shown until the student pays
+    orders = (
+        Order.objects.filter(status__in=["pending", "printing"])
+        .exclude(payment_method="online", is_paid=False)
+        .order_by("need_by", "created_at")
+    )
+    return Response(OrderSerializer(orders, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def batches(request):
+    # pending orders of the same handout, so the shop can print them together
+    # group by handout and count, like GROUP BY in SQL
+    batches = (
+        Order.objects.filter(status="pending", handout__isnull=False)
+        .exclude(payment_method="online", is_paid=False)
+        .values("handout__course_code", "handout__title")
+        .annotate(orders=Count("id"), total_copies=Sum("copies"))
+    )
+    return Response(list(batches))
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAdminUser])
+def change_status(request, pk):
+    order = get_object_or_404(Order, pk=pk)
+    new_status = request.data.get("status")
+
+    if NEXT_STATUS.get(order.status) != new_status:
+        return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
+    if new_status == "printing" and not order.is_printable():
+        return Response({"detail": "This order is not paid yet."}, status=status.HTTP_400_BAD_REQUEST)
+
+    order.status = new_status
+    if new_status == "printing":
+        order.printing_started_at = timezone.now()
+        notify(order.student, f"{order} is being printed.", order)
+    elif new_status == "ready":
+        order.ready_at = timezone.now()
+        notify(order.student, f"{order} is ready for pickup.", order)
+    elif new_status == "collected" and order.payment_method == "cash":
+        order.is_paid = True  # cash is paid when the student collects
+    order.save()
+    return Response(OrderSerializer(order).data)
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([IsAuthenticated])
+def prices(request):
+    price_setting = PriceSetting.get_prices()
+    if request.method == "GET":
+        return Response(PriceSettingSerializer(price_setting).data)
+
+    # students may read the prices, only the shop may change them
+    if not request.user.is_staff:
+        raise PermissionDenied("Only the shop can change prices.")
+    serializer = PriceSettingSerializer(price_setting, data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def stats(request):
+    today = timezone.localdate()
+    data = []
+    for days_ago in range(6, -1, -1):  # oldest day first
+        day = today - timedelta(days=days_ago)
+        day_orders = Order.objects.filter(created_at__date=day)
+        revenue = day_orders.filter(is_paid=True).aggregate(total=Sum("price"))["total"] or Decimal("0")
+        data.append(
+            {
+                "date": day.isoformat(),
+                "orders": day_orders.count(),
+                "revenue": f"{revenue:.2f}",
+            }
+        )
+    return Response(data)
