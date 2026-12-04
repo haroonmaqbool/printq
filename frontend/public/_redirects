@@ -1,1 +1,5 @@
+# PrintQ - CSCS342 Web Application Development
+# Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+#
+# Netlify: send every page to index.html so React Router can open it
 /*  /index.html  200
