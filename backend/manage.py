@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-# PrintQ - Web Application Development course project
-# Team: Haroon Maqbool, Muhammad
+# PrintQ - CSCS342 Web Application Development
+# Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
