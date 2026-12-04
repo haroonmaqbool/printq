@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the staff queue, grouped handout batches and controls for switching views.
- * The queue uses compact table rows on desktop and labeled cards on narrow screens.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the shop queue table and batches. */
 
 .workspace-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .workspace-filters button[aria-pressed=true] { background: var(--sage); border-color: var(--emerald); }

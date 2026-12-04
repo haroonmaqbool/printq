@@ -1,11 +1,7 @@
-/*
- * Viva: Starts the React application in the #root element from index.html.
- * BrowserRouter handles navigation, AuthProvider shares the session, and StrictMode helps expose unsafe effects in development.
- */
-
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
-// Written by: Haroon Maqbool
+//
+// Starts the React app.
 
 import "./shared/styles/theme.css";
 import { StrictMode } from "react";

@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the common authentication layout, forms, status messages and action links.
- * The sign-in layout uses two columns when space allows and places the illustration below the form on mobile.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the login, register and verify pages. */
 
 .account-layout {
   min-height: 100svh;

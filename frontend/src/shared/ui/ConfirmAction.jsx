@@ -1,7 +1,7 @@
-/*
- * Viva: Opens a native confirmation dialog for actions such as cancellation, deletion or recording collection.
- * The request starts after confirmation. Focus returns to the original button when the dialog closes.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Button that asks to confirm first (cancel, delete, collected).
 
 import { useRef } from "react";
 import { useSubmission } from "../hooks/useSubmission.js";

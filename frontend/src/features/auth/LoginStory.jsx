@@ -1,7 +1,7 @@
-/*
- * Viva: Shows an illustrated example of the campus printing journey next to the sign-in form.
- * The sample dialogue, people and pickup token are decorative. Real order status comes from Django after sign-in.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Picture next to the login form (just decoration).
 
 import { useEffect, useRef, useState } from "react";
 import peep1 from "../../assets/crowd/peep-01.svg";

@@ -1,7 +1,7 @@
-/*
- * Viva: Collects a username and password, validates required fields and delegates sign-in to the shared session provider.
- * Django returns the session identity. An unverified account gets a link to resend its verification email.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Login page.
 
 import { useState } from "react";
 import { Link } from "react-router-dom";

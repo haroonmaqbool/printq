@@ -1,7 +1,7 @@
-/*
- * Viva: Loads the current price settings and gives them to the staff price form.
- * The shared resource component displays loading and errors before the form is shown.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Shop prices page.
 
 import { useResource } from "../../shared/hooks/useResource.js";
 import { PageHeading } from "../../shared/ui/PageHeading.jsx";

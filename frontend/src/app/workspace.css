@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the signed-in layout and shared panels, headings, buttons and dialogs.
- * Responsive rules reflow the navigation and collapse two-column screens on smaller displays.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Layout for the pages after login (navbar, panels, buttons, dialogs). */
 
 .workspace { padding-block: clamp(1.5rem, 4vw, 3rem) 4rem; }
 .workspace:focus { outline: none; }

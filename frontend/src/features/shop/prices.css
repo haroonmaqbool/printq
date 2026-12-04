@@ -1,7 +1,7 @@
-/*
- * Viva: Arranges the shop price fields in two columns on wider screens and one column on phones.
- * The shared form stylesheet handles labels, input appearance and validation messages.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the prices form. */
 
 .workspace-fields--prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 550px) {

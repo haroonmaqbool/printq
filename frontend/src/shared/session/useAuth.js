@@ -1,7 +1,7 @@
-/*
- * Viva: Defines the React context and hook through which components access the session.
- * Pages use this hook to ask the provider for the current user, sign-in actions or authenticated requests.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// useAuth() hook to get the logged in user anywhere.
 
 import { createContext, useContext } from "react";
 

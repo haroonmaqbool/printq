@@ -1,7 +1,7 @@
-/*
- * Viva: Provides consistent submit text and a pending state for account forms.
- * The control is disabled while the request is running to prevent repeated clicks.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Submit button that is disabled while saving.
 
 import "./forms.css";
 

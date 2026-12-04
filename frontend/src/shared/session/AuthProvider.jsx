@@ -1,7 +1,7 @@
-/*
- * Viva: Owns sign-in, sign-out and the shared session state used by the app.
- * The token persists in local storage. On reload the provider asks Django for the current user and role, and clears the token if Django rejects it.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Keeps the logged in user and token, has login and logout.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../api/client.js";

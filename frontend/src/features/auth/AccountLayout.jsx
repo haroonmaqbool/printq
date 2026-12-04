@@ -1,10 +1,10 @@
-/*
- * Viva: Provides the common branded frame for sign-in, registration and verification screens.
- * An optional aside lets the sign-in screen show its illustration without putting account logic in the layout.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Common layout for the login, register and verify pages.
 
 import { Link } from "react-router-dom";
-import mark from "../../assets/pressline-mark.webp";
+import mark from "../../assets/logo.webp";
 import "./accounts.css";
 
 export function AccountLayout({ title, description, children, aside }) {

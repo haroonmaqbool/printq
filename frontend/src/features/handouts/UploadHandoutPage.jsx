@@ -1,7 +1,7 @@
-/*
- * Viva: Collects the course code, title and PDF and submits them to Django as multipart form data.
- * The browser gives quick feedback for missing or oversized files. Django checks the actual PDF and counts its pages.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Form to upload a new handout PDF.
 
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";

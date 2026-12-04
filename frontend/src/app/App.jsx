@@ -1,7 +1,7 @@
-/*
- * Viva: Maps URLs to public, student and shop screens and updates the browser title.
- * SessionGate checks the expected role before the signed-in layout renders. Django still checks permission on every protected request.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// All the page routes, and the tab title for each page.
 
 import { useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";

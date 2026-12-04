@@ -1,7 +1,7 @@
-/*
- * Viva: Renders one notification and lets the user mark it as read through Django.
- * Order-related notices link to the relevant student or shop view. The read state is updated after the server responds.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// One notification with a mark as read button.
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";

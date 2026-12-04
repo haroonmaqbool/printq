@@ -1,10 +1,10 @@
-/*
- * Viva: Introduces PrintQ FCCU and gives visitors a small demonstration of campus print ordering.
- * The main action leads to sign-in, My Orders or the shop queue based on the current session.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Home page that explains PrintQ.
 
 import { Link } from "react-router-dom";
-import mark from "../../assets/pressline-mark.webp";
+import mark from "../../assets/logo.webp";
 import stationery from "../../assets/campus-stationery.webp";
 import { Icon } from "../../shared/ui/Icon.jsx";
 import { CampusCrowd } from "./CampusCrowd.jsx";

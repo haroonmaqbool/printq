@@ -1,7 +1,7 @@
-/*
- * Viva: Tracks one in-progress action for a form or button and captures failures for the UI.
- * It prevents duplicate submissions and aborts in-flight work when the component leaves the page.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Hook for submitting a form, keeps the pending and error state.
 
 import { useEffect, useRef, useState } from "react";
 

@@ -1,7 +1,7 @@
-/*
- * Viva: Displays loading, access and retry states consistently for pages that depend on Django data.
- * On a refresh failure, the last successful result can stay visible with a message explaining that it may be out of date.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Shows loading or an error while a page loads its data.
 
 import { Notice } from "./Notice.jsx";
 

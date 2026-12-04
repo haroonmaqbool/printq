@@ -1,7 +1,7 @@
-/*
- * Viva: Reads the user ID and verification token from the URL and sends them to Django for validation.
- * The page shows success, an invalid or expired link, or a retryable error. React does not activate the account itself.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Opens from the email link and sends it to Django to verify the account.
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";

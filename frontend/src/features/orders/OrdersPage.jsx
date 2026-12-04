@@ -1,7 +1,7 @@
-/*
- * Viva: Loads the signed-in student's orders and separates active jobs from collected history.
- * Both lists use the same order-card component. Refreshing the data keeps the student informed as the print shop updates a job.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// My Orders page: active orders and order history.
 
 import { Link, useLocation } from "react-router-dom";
 import { Icon } from "../../shared/ui/Icon.jsx";

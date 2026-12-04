@@ -1,7 +1,7 @@
-/*
- * Viva: Renders the shop's grouped handout jobs with separate counts for orders and total copies.
- * Django supplies the grouping, and staff can download the shared PDF through the authenticated API.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Handout batches for the shop (same handout ordered by many students).
 
 import { DownloadButton } from "../../shared/ui/DownloadButton.jsx";
 import "./queue.css";

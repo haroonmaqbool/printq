@@ -1,7 +1,7 @@
-/*
- * Viva: Shows the main form or request error and focuses it when the error appears.
- * This makes a failed submission easy to find before the user returns to the fields that need correction.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Error box shown at the top of a form.
 
 import { useLayoutEffect, useRef } from "react";
 import "./forms.css";

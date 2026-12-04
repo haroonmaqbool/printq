@@ -1,7 +1,7 @@
-/*
- * Viva: Shows the unread notification count and links to notification history.
- * It compares notification IDs between updates so the live announcement only reports newly arrived items.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Bell in the navbar with the unread count.
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";

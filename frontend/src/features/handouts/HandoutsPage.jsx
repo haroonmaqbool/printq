@@ -1,7 +1,7 @@
-/*
- * Viva: Lists shared class PDFs and searches Django by course code after a short input delay.
- * Search, upload and delete feedback stay on this screen. Each handout card handles its own download and order links.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// List of class handouts with search by course code.
 
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";

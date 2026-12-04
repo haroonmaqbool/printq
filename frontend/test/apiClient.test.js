@@ -1,7 +1,7 @@
-/*
- * Viva: Tests the shared Fetch client with controlled responses.
- * The cases cover authentication, JSON, PDF upload and download formats, Django validation errors and request cancellation without starting Django.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Tests for the API client (run with npm test).
 
 import assert from "node:assert/strict";
 import test from "node:test";

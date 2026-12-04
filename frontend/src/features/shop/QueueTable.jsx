@@ -1,7 +1,7 @@
-/*
- * Viva: Displays the print shop's order list with student, print settings, deadline, status and actions.
- * Desktop rows reflow into labeled sections on smaller screens. Only the relevant action is shown for each status.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Table of orders in the shop queue.
 
 import { campusDate, campusTime, money } from "../../shared/lib/campus.js";
 import { orderTitle, tokenLabel } from "../orders/orderPresentation.js";

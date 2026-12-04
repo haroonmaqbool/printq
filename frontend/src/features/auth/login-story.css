@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the two crowd layers and sample dialogue on the sign-in screen.
- * The rear layer is blurred for depth, the dialogue stays readable, and motion is reduced for users who request it.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the picture next to the login form. */
 
 .login-story {
   position: relative;

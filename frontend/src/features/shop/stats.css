@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the seven-day charts and the daily totals table.
- * Grid rules place the charts side by side when space allows, and aligned numerals make values easier to compare.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the statistics page. */
 
 .stats-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .trend-chart h2, .stats-table-panel h2 { font-size: 1.2rem; margin-bottom: .7rem; }

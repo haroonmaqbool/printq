@@ -1,7 +1,7 @@
-/*
- * Viva: Sends the selected PDF to Django's check-pdf endpoint before creating an order.
- * Django returns the page count without saving an order. The hook cancels old requests when a different file is selected.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Sends the chosen PDF to Django to get its page count.
 
 import { useEffect, useState } from "react";
 import { ApiError } from "../../shared/api/client.js";

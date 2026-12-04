@@ -1,7 +1,7 @@
-/*
- * Viva: Connects the public registration route to the shared email form in registration mode.
- * Registration creates a student account. Access to ordering starts after the email is verified and the student signs in.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Register page for students.
 
 import { AccountEmailForm } from "./AccountEmailForm.jsx";
 

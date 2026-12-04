@@ -1,7 +1,7 @@
-/*
- * Viva: Loads a student's order details, print settings, payment state and pickup token.
- * PDF downloads require authentication. Edit and cancel are offered for pending orders, and Django checks ownership and current status.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Order details page with the pickup token, edit and cancel.
 
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";

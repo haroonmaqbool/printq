@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the welcome page, including the hero, print-job demo and pickup instructions.
- * Breakpoints adapt the navigation and content to narrow screens, while shared colours and typography come from theme.css.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the home page. */
 
 .header-inner {
   display: grid;

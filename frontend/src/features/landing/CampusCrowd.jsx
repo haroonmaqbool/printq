@@ -1,7 +1,7 @@
-/*
- * Viva: Builds the campus crowd illustration from local portrait assets and sample dialogue.
- * The animation helps explain the pickup experience. It does not read real orders or customer data.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// People with chat bubbles on the home page (just decoration).
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../shared/ui/Icon.jsx";
