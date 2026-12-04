@@ -1,43 +1,32 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Home page that explains PrintQ.
+// Welcome screen and entry points to the print-order walkthrough.
 
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import mark from "../../assets/logo.webp";
-import stationery from "../../assets/campus-stationery.webp";
 import { Icon } from "../../shared/ui/Icon.jsx";
 import { CampusCrowd } from "./CampusCrowd.jsx";
 import { PrintPreview } from "./PrintPreview.jsx";
 import { useAuth } from "../../shared/session/useAuth.js";
 import "./landing.css";
 
-const steps = [
-  {
-    icon: "upload",
-    title: "Send your file",
-    description: "Upload a PDF or find a class handout. Choose your pages, copies, and print options, then see the price.",
-  },
-  {
-    icon: "bell",
-    title: "Follow your order",
-    description: "Check the estimated ready time and get notified when your prints are ready.",
-  },
-  {
-    icon: "pickup",
-    id: "pickup",
-    title: "Pick up at the counter",
-    description: "Show your pickup token at the campus print shop. If you chose cash, pay when you collect.",
-  },
-];
-
 export function LandingPage() {
   const { user } = useAuth();
+  const dialog = useRef(null);
+  const [demoStep, setDemoStep] = useState(null);
   const destination = user?.is_staff ? "/shop" : user ? "/" : "/login";
   const action = user?.is_staff ? "Open shop queue" : user ? "My Orders" : "Sign in";
 
+  function openDemo(event, step) {
+    event.currentTarget.focus();
+    setDemoStep(step);
+    dialog.current.showModal();
+  }
+
   return (
-    <>
+    <div className="welcome-page">
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header" id="top">
         <div className="page-width header-inner">
@@ -46,14 +35,14 @@ export function LandingPage() {
             PrintQ FCCU
           </a>
           <nav aria-label="Main" className="header-links">
-            <a href="#how-it-works">How it works</a>
-            <a href="#pickup">Pickup</a>
+            <button type="button" aria-haspopup="dialog" onClick={(event) => openDemo(event, 0)}>How it works</button>
+            <button type="button" aria-haspopup="dialog" onClick={(event) => openDemo(event, 2)}>Pickup</button>
           </nav>
           <Link className="button button-outline header-action" to={destination}>{action} <Icon name="arrow" /></Link>
         </div>
       </header>
 
-      <main id="main" tabIndex={-1}>
+      <main className="welcome-main" id="main" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-heading">
           <div className="page-width hero-copy">
             <p className="hero-label">The campus print shop</p>
@@ -63,7 +52,9 @@ export function LandingPage() {
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" to={destination}>{action} <Icon name="arrow" /></Link>
-              <a className="button button-text" href="#print-preview">Try the demo</a>
+              <button className="button button-text" type="button" aria-haspopup="dialog" onClick={(event) => openDemo(event, 0)}>
+                Try the demo
+              </button>
             </div>
             <p className="hero-credits">
               Built by <a href="https://github.com/mbscodes">Muhammad Bin Saleem</a>
@@ -72,34 +63,8 @@ export function LandingPage() {
           </div>
           <CampusCrowd />
         </section>
-
-        <div className="page-width demo-visual">
-          <img className="demo-photo" src={stationery} alt="" width="1376" height="768" loading="lazy" />
-          <PrintPreview />
-        </div>
-
-        <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
-          <div className="page-width">
-            <h2 id="how-heading">From PDF to pickup</h2>
-            <ol className="steps">
-              {steps.map((step) => (
-                <li key={step.title} id={"id" in step ? step.id : undefined}>
-                  <span className="step-icon"><Icon name={step.icon} /></span>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
       </main>
-
-      <footer className="page-width site-footer">
-        <a href="#top" className="wordmark footer-brand">PrintQ FCCU</a>
-        <span>Campus print queue</span>
-      </footer>
-    </>
+      <PrintPreview dialogRef={dialog} stepIndex={demoStep} onStepChange={setDemoStep} />
+    </div>
   );
 }

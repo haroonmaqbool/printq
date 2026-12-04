@@ -12,40 +12,6 @@
   background: linear-gradient(180deg, #fbfcf8 0%, var(--sage) 72%, #dce9dc 100%);
 }
 
-.campus-scene-controls {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  padding-top: .45rem;
-}
-
-.campus-pickup {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 44px;
-  padding-inline: .65rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--emerald-dark);
-  font-size: .82rem;
-  font-weight: 700;
-}
-
-.campus-pickup:hover { background: var(--sage); }
-
-.campus-pickup strong {
-  padding: .32em .45em;
-  border-radius: 4px;
-  background: var(--amber);
-  color: var(--amber-ink);
-  font: 600 .9em/1 var(--mono);
-}
-
 .campus-crowd,
 .campus-crowd-lane { position: absolute; inset: 0; pointer-events: none; }
 
@@ -176,7 +142,7 @@
 
 @media (max-width: 640px) {
   .campus-dialogue {
-    inset-block-start: 3.65rem;
+    inset-block-start: max(1rem, 18%);
     display: flex;
     flex-direction: column;
     gap: .45rem;
