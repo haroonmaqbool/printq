@@ -3,8 +3,8 @@
 Our final project for CSCS342 Web Application Development.
 
 Group members:
-- Haroon Maqbool (271047778)
-- Muhammad Bin Saleem (271048371)
+- [Haroon Maqbool](https://github.com/haroonmaqbool) (271047778)
+- [Muhammad Bin Saleem](https://github.com/mbscodes) (271048371)
 
 PrintQ is an ordering system for the photocopy shop on campus. Before exams there is always a long line at the shop, and half the class is usually printing the same lab manual. With PrintQ a student uploads their PDF (or picks a handout someone in their class already uploaded), picks the pages, copies, colour and binding, and gets a token number. The shop gets a queue sorted by when each student needs their prints, and the student gets a notification when the order is ready to collect.
 
