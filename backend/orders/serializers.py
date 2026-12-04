@@ -3,10 +3,10 @@
 #
 # Checks order forms and works out the price on the server.
 
-from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
 
+from . import ready_time
 from .models import Order
 from .pdf import count_pdf_pages
 from .pricing import calculate_price, next_token
@@ -20,19 +20,23 @@ class OrderSerializer(serializers.ModelSerializer):
     file_name = serializers.CharField(source="file.name", read_only=True)
     handout_title = serializers.CharField(source="handout.title", default=None, read_only=True)
     handout_course = serializers.CharField(source="handout.course_code", default=None, read_only=True)
+    estimated_ready_at = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
             "id", "student", "file", "file_name", "handout", "handout_title", "handout_course",
             "total_pages", "page_from", "page_to", "copies", "color", "double_sided", "binding",
-            "need_by", "price", "token", "status", "payment_method", "is_paid",
-            "printing_started_at", "ready_at", "created_at", "updated_at",
+            "need_by", "price", "token", "status", "is_paid",
+            "printing_started_at", "ready_at", "estimated_ready_at", "created_at", "updated_at",
         ]
         read_only_fields = [
             "total_pages", "price", "token", "status", "is_paid",
             "printing_started_at", "ready_at", "created_at", "updated_at",
         ]
+
+    def get_estimated_ready_at(self, order):
+        return ready_time.estimated_ready_at(order)
 
     def validate_need_by(self, value):
         if value <= timezone.now():
@@ -63,15 +67,8 @@ class OrderSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(f"Pages must be from 1 to {total_pages}, and 'from' can't be after 'to'.")
 
         pages = page_to - page_from + 1
-        price = calculate_price(pages, data["copies"], data.get("color", False), data.get("binding", "none"))
-
-        if data.get("payment_method") == "online" and price < settings.MIN_ONLINE_PAYMENT:
-            raise serializers.ValidationError(
-                f"Online payment needs at least Rs {settings.MIN_ONLINE_PAYMENT}. Choose cash instead."
-            )
-
         data["total_pages"] = total_pages
-        data["price"] = price
+        data["price"] = calculate_price(pages, data["copies"], data.get("color", False), data.get("binding", "none"))
         return data
 
     def create(self, data):
