@@ -1,0 +1,9 @@
+/*
+ * Viva: Styles the print order's quote and cash-at-pickup summary.
+ * The estimate, retry message and submit button stay grouped while the student changes print settings.
+ */
+
+.order-quote { align-self: start; background: #f0f5ec; }
+.order-quote h2 { font-size: 1.25rem; }
+.order-quote .auth-submit { margin-top: .65rem; }
+.workspace-quote-error { display: grid; gap: .4rem; justify-items: start; }

@@ -11,7 +11,7 @@ positive = [MinValueValidator(Decimal("0.01"))]
 
 class PriceSetting(models.Model):
     # there is only one row (pk = 1), the shop edits it from the prices page
-    bw_per_page = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("5.00"), validators=positive)
+    bw_per_page = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("10.00"), validators=positive)
     color_per_page = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("20.00"), validators=positive)
     staple_price = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("10.00"), validators=positive)
     spiral_price = models.DecimalField(max_digits=8, decimal_places=2, default=Decimal("60.00"), validators=positive)

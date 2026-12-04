@@ -36,6 +36,7 @@ Store only the token and the minimum current-user data needed for routing. Rehyd
 - `GET|PUT|DELETE /orders/<id>/`
 - `GET /orders/<id>/file/`
 - `POST /orders/quote/`
+- `POST /orders/check-pdf/` accepts multipart `file` for students and returns `total_pages` before ordering.
 
 Use a Blob download flow for authenticated files. For quotes, discard stale responses when inputs change while a request is in flight. After create/edit/status actions, replace local records with the API response or refetch.
 

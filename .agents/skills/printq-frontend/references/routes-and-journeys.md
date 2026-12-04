@@ -16,9 +16,12 @@
 | `/resend-verification` | Public | Request a new link with a generic result that preserves account privacy. |
 | `/verify/:uid/:token` | Public | Show verifying, verified, already verified, invalid/expired, and retry/resend states. |
 | `/` | Student | My Orders with token, status, paid state, estimated ready time, and eligible edit/delete actions. |
+| `/orders/:id` | Owner student | Print settings, private PDF download, pickup token, and pending-only changes. |
 | `/orders/new` | Student | Choose upload or handout, print options, and need-by time. Preview the quote and disclose cash at pickup. |
 | `/orders/:id/edit` | Owner student | Edit a pending order without changing the file or handout. Display the recalculated server price. |
 | `/handouts` | Student | Search by course code, upload a handout, order a copy, and delete an eligible owned handout. |
+| `/handouts/new` | Student | Upload a course PDF and share it with classmates. |
+| `/notifications` | Signed in | View notification history and mark individual items read. |
 | `/shop` | Shop | Need-by-sorted printable queue, handout batches, downloads, and forward-only status actions. |
 | `/shop/prices` | Shop | Read and update all positive price settings. |
 | `/shop/stats` | Shop | Seven-day paid revenue and order counts using accessible CSS-based charts. |

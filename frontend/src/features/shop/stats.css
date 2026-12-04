@@ -1,0 +1,18 @@
+/*
+ * Viva: Styles the seven-day charts and the daily totals table.
+ * Grid rules place the charts side by side when space allows, and aligned numerals make values easier to compare.
+ */
+
+.stats-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.trend-chart h2, .stats-table-panel h2 { font-size: 1.2rem; margin-bottom: .7rem; }
+.trend-row { display: grid; grid-template-columns: minmax(5.9rem, auto) minmax(1rem, 1fr) minmax(2rem, auto); align-items: center;
+  gap: .6rem; padding-block: .5rem; font-size: .88rem; }
+.trend-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.trend-track { height: .72rem; background: var(--sage); border-radius: 4px; display: block; }
+.trend-track > span { display: block; background: var(--emerald); height: 100%; border-radius: inherit; }
+.stats-table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stats-table th, .stats-table td { padding: .7rem .4rem; border-bottom: 1px solid var(--line); }
+.stats-table thead th { color: var(--muted); }
+.stats-table tbody tr:last-child > * { border-bottom: 0; }
+.stats-table td, .stats-table thead th:not(:first-child) { text-align: right; }
+@media (max-width: 820px) { .stats-charts { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,8 @@
+/*
+ * Viva: Styles the card used for a shared class handout.
+ * Long titles can wrap, and consistent spacing keeps the download, order and delete controls easy to scan.
+ */
+
+.handout-card { display: grid; gap: .75rem; align-content: start; overflow-wrap: anywhere; }
+.handout-card h2 { font-size: 1.25rem; }
+.handout-card .workspace-muted { margin-top: 0; }

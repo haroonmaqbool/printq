@@ -1,0 +1,56 @@
+/*
+ * Viva: Provides shared styles for form labels, inputs, password toggles and error messages.
+ * Visible focus and error states support keyboard users and keep validation consistent across features.
+ */
+
+.auth-field { display: grid; gap: .45rem; min-width: 0; }
+.auth-field label { font-weight: 700; }
+.auth-input-wrap { position: relative; }
+.auth-input-wrap input {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem .85rem;
+  border: 1px solid #87998b;
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.auth-input-wrap--action input { padding-right: 4.5rem; }
+.auth-input-wrap input[aria-invalid="true"] { border-color: #a32e2d; }
+.password-toggle {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  bottom: 2px;
+  min-width: 52px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--white);
+  color: var(--emerald-dark);
+  font-weight: 700;
+}
+.password-toggle:hover { background: var(--sage); }
+.password-toggle:focus-visible { outline-offset: -2px; }
+.field-error, .auth-error { color: #852323; font-size: .95rem; line-height: 1.45; }
+.auth-error { padding: .8rem 1rem; border-left: 3px solid #a32e2d; background: #f9eae8; }
+.auth-error:focus { outline: 2px solid #852323; outline-offset: 2px; }
+.auth-submit { width: 100%; }
+.auth-submit:disabled { cursor: wait; background: var(--emerald-dark); }
+
+.form-panel { display: grid; min-inline-size: 0; gap: 1rem; margin: 0; }
+.form-panel legend { padding-inline: .4rem; font-weight: 700; font-size: 1.15rem; }
+.workspace-options { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
+.workspace-options label { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; }
+.workspace input[type=radio], .workspace input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--emerald-dark); }
+.workspace-fields { display: grid; gap: .75rem; }
+.workspace-fields--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.workspace-field { display: grid; gap: .45rem; min-width: 0; font-weight: 700; }
+.workspace select { width: 100%; min-height: 48px; padding: .65rem .7rem; border: 1px solid #87998b;
+  border-radius: 7px; font: inherit; font-weight: 400; background: var(--white); color: var(--ink); }
+.workspace select[aria-invalid=true] { border-color: #a32e2d; }
+@media (max-width: 550px) {
+  .workspace-fields--three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.bare-fieldset { border: 0; padding: 0; }

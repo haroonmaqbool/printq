@@ -54,6 +54,19 @@ The backend runs on http://localhost:8000 and the frontend on http://localhost:5
 
 While testing, the verification email is printed in the backend terminal. To send real emails put a Gmail address and app password in `backend/.env`.
 
+## Pricing and live order updates
+
+Black-and-white printing defaults to PKR 10 per page per copy. Colour and binding have separate rates. Staff can change rates under **Prices**. Saved orders keep their stored total until the student edits the order.
+
+| Action | What the other screen shows |
+| --- | --- |
+| A student places, edits, or cancels a pending order | The shop queue refreshes. New orders also create a staff notification. |
+| Staff start printing or mark an order ready | The student’s order list and details refresh, and the notification bell receives an update. Ready orders leave the active shop queue and appear under **Ready for pickup**. |
+| Staff record collection | The student sees the order move into history and its cash payment marked paid. |
+| Staff change a price | An open order form refreshes its server quote, and future orders use the new rate. |
+
+Active order, queue, notification, and quote screens check Django again about every five seconds. Polling pauses in hidden tabs and refreshes when users return to them.
+
 ## Demo accounts
 
 `seed_demo` adds some demo data so the queue and charts aren't empty.
@@ -74,6 +87,13 @@ backend/
 frontend/          React app
 ```
 
+### Frontend structure
+
+- [App and workspace](frontend/src/app) contain routing and the signed-in shell.
+- [Features](frontend/src/features) own their screens, components, hooks, and styles. Start here when changing accounts, the landing page, orders, handouts, notifications, or the print shop.
+- [Shared code](frontend/src/shared) contains the API client, session, reusable UI, hooks, and theme. Assets stay in [assets](frontend/src/assets).
+- From the frontend directory, run `npm test` for API and formatting checks and `npm run build` for the production build.
+
 ## API
 
 Everything is under `/api/`. After logging in, send `Authorization: Token <your token>` with each request.
@@ -90,6 +110,7 @@ orders/                        GET, POST
 orders/<id>/                   GET, PUT, DELETE
 orders/<id>/file/              GET
 orders/quote/                  POST
+orders/check-pdf/              POST (student, multipart file; returns total_pages)
 
 handouts/?course=CS-301        GET, POST
 handouts/<id>/                 DELETE

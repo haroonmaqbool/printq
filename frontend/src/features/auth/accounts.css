@@ -1,0 +1,40 @@
+/*
+ * Viva: Styles the common authentication layout, forms, status messages and action links.
+ * The sign-in layout uses two columns when space allows and places the illustration below the form on mobile.
+ */
+
+.account-layout {
+  min-height: 100svh;
+  background: #fbfcf8;
+}
+
+.account-layout--story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.account-main { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.account-brand { padding: 1.6rem clamp(1.25rem, 4vw, 3.75rem); }
+.account-brand .wordmark { min-height: 44px; font-size: 1.2rem; }
+
+.account-content {
+  align-self: center;
+  width: min(100% - 2.5rem, 25rem);
+  margin-inline: auto;
+  padding-block: 2rem 4rem;
+}
+
+.account-content h1 {
+  font: 500 clamp(2.25rem, 5vw, 3.3rem)/1.12 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.account-description { margin-top: .8rem; color: var(--muted); line-height: 1.55; }
+.account-form { display: grid; gap: 1.2rem; margin-top: 1.75rem; }
+
+.account-link { color: var(--emerald-dark); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.account-footer { margin-top: 1.4rem; line-height: 1.65; color: var(--muted); }
+.account-result { margin-top: 1.45rem; line-height: 1.55; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+
+@media (max-width: 760px) {
+  .account-layout--story { grid-template-columns: minmax(0, 1fr); }
+  .account-brand { padding-block: 1rem; }
+  .account-content { padding-block: 1.25rem 2.75rem; }
+}

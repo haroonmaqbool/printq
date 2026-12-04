@@ -1,0 +1,9 @@
+/*
+ * Viva: Arranges the shop price fields in two columns on wider screens and one column on phones.
+ * The shared form stylesheet handles labels, input appearance and validation messages.
+ */
+
+.workspace-fields--prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 550px) {
+  .workspace-fields--prices { grid-template-columns: minmax(0, 1fr); }
+}

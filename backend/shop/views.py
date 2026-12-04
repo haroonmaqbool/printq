@@ -6,6 +6,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -54,19 +55,26 @@ def change_status(request, pk):
     serializer.is_valid(raise_exception=True)
     new_status = serializer.validated_data["status"]
 
-    if NEXT_STATUS.get(order.status) != new_status:
-        return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
-
-    order.status = new_status
+    now = timezone.now()
+    changes = {"status": new_status, "updated_at": now}
+    message = None
     if new_status == "printing":
-        order.printing_started_at = timezone.now()
-        notify(order.student, f"{order} is being printed.", order)
+        changes["printing_started_at"] = now
+        message = f"{order} is being printed."
     elif new_status == "ready":
-        order.ready_at = timezone.now()
-        notify(order.student, f"{order} is ready for pickup.", order)
+        changes["ready_at"] = now
+        message = f"{order} is ready for pickup."
     elif new_status == "collected":
-        order.is_paid = True  # the student pays cash when collecting
-    order.save()
+        changes["is_paid"] = True
+
+    with transaction.atomic():
+        if NEXT_STATUS.get(order.status) != new_status or not Order.objects.filter(
+            pk=pk, status=order.status,
+        ).update(**changes):
+            return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
+        order.refresh_from_db()
+        if message:
+            notify(order.student, message, order)
     return Response(OrderSerializer(order).data)
 
 

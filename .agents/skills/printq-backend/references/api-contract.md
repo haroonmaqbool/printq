@@ -26,6 +26,7 @@ Email delivery failure during registration must not crash or roll back an otherw
 | `DELETE /orders/<id>/` | Owner student | Pending only; delete owned uploaded file safely. |
 | `GET /orders/<id>/file/` | Owner or shop | Stream the order upload or selected handout with safe content headers. |
 | `POST /orders/quote/` | Authenticated | Validate quote inputs and return a server calculation without creating an order. |
+| `POST /orders/check-pdf/` | Student | Accept multipart `file`, reuse PDF validation, return `total_pages`, and persist nothing. |
 
 Use serializers that make ownership, price, token, paid state, timestamps, and prediction read-only. Avoid mass-assignment from `request.data`.
 
