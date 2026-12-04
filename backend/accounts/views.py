@@ -50,16 +50,16 @@ def verify_email(request, uid, token):
     except (User.DoesNotExist, ValueError):
         user = None
 
-    if user is None:
-        return Response({"detail": "This link is invalid or expired."}, status=status.HTTP_400_BAD_REQUEST)
-    if user.is_active:
+    # check the token first, so opening the same link twice still says verified
+    # (React opens it twice in development)
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.is_active:
+            user.is_active = True
+            user.save()
+        return Response({"message": "Email verified, you can log in now."})
+    if user is not None and user.is_active:
         return Response({"message": "Already verified, you can log in."})
-    if not default_token_generator.check_token(user, token):
-        return Response({"detail": "This link is invalid or expired."}, status=status.HTTP_400_BAD_REQUEST)
-
-    user.is_active = True
-    user.save()
-    return Response({"message": "Email verified, you can log in now."})
+    return Response({"detail": "This link is invalid or expired."}, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(["POST"])
