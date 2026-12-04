@@ -1,5 +1,5 @@
-# PrintQ - Web Application Development course project
-# Team: Haroon Maqbool, Muhammad
+# PrintQ - CSCS342 Web Application Development
+# Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 #
 # Register, verify email, resend link, login, logout and current user.
 # Errors use the "detail" key, same as DRF's own error responses.
@@ -32,7 +32,7 @@ def register(request):
     try:
         send_verification_email(user)
     except OSError:
-        # SMTP and network errors are both OSError, the account is still created
+        # the email failed but the account is still created
         return Response(
             {"message": "Account created, but we couldn't send the email. Use Resend."},
             status=status.HTTP_201_CREATED,
@@ -75,9 +75,9 @@ def resend_verification(request):
         try:
             send_verification_email(user)
         except OSError:
-            pass
+            pass  # the reply below is the same anyway
 
-    # same reply every time, so nobody can use this to check who has an account
+    # same reply every time, so this can't be used to find out who has an account
     return Response({"message": "If that email has an unverified account, we sent a new link."})
 
 
