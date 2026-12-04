@@ -1,7 +1,7 @@
-/*
- * Viva: Waits for the session to load before showing protected content, then checks the requested route's role.
- * Guests go to sign-in, students and staff get the appropriate home screen, and unauthorized shop access gets a clear message.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Protects pages: guests go to login, students and shop only see their own pages.
 
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";

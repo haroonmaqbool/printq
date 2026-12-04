@@ -1,7 +1,7 @@
-/*
- * Viva: Formats the order title, pickup token and timing message used across the student and shop views.
- * It distinguishes an estimated ready time from an actual ready status and never predicts the time in the browser.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Small helpers to show the order title, token and ready time.
 
 import { campusTime } from "../../shared/lib/campus.js";
 

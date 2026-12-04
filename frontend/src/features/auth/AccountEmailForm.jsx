@@ -1,7 +1,7 @@
-/*
- * Viva: Reuses the same accessible form for student registration and resending a verification email.
- * The selected mode determines the Django endpoint and required fields. Django is responsible for creating the account and sending mail.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Form used by both register and resend verification email.
 
 import { useState } from "react";
 import { Link } from "react-router-dom";

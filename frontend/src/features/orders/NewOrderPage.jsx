@@ -1,7 +1,7 @@
-/*
- * Viva: Opens the new-order form and reads an optional handout ID from the URL.
- * The handout ID preselects a shared PDF when a student clicks Order my copy from the handout list.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// New order page (a handout can be picked from the URL).
 
 import { useSearchParams } from "react-router-dom";
 import { PageHeading } from "../../shared/ui/PageHeading.jsx";

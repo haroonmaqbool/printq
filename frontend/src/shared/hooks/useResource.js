@@ -1,7 +1,7 @@
-/*
- * Viva: Loads authenticated data and provides loading, error, retry and optional polling states.
- * It cancels stale requests, pauses polling when the document is hidden and avoids overlapping requests for the same resource.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Hook that loads data from the API, can reload every 5 seconds.
 
 import { useEffect, useState } from "react";
 import { useAuth } from "../session/useAuth.js";

@@ -1,7 +1,7 @@
-/*
- * Viva: Downloads a protected PDF through the authenticated request function.
- * It briefly creates a browser object URL from the returned Blob and revokes it after starting the download.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Downloads a PDF from the API with the login token.
 
 export async function savePdf(request, path, fallback, signal) {
   const { blob, disposition } = await request(path, { download: true, signal });

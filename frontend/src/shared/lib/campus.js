@@ -1,7 +1,7 @@
-/*
- * Viva: Formats dates and times in Asia/Karachi and money in PKR.
- * Order deadlines are sent with a timezone offset, and prices retain two decimal places so the screen shows the exact amount.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Date (Karachi time) and PKR money formatting.
 
 export const campusZone = "Asia/Karachi";
 const moneyFormat = new Intl.NumberFormat("en-PK", {

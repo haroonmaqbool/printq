@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the card used for a shared class handout.
- * Long titles can wrap, and consistent spacing keeps the download, order and delete controls easy to scan.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the handout cards. */
 
 .handout-card { display: grid; gap: .75rem; align-content: start; overflow-wrap: anywhere; }
 .handout-card h2 { font-size: 1.25rem; }

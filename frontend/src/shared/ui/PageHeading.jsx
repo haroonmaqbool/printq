@@ -1,7 +1,7 @@
-/*
- * Viva: Provides a consistent page heading with optional description, back link and actions.
- * It keeps the main task and its controls in the same place across student and shop screens.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Page title with an optional back link and buttons.
 
 import { Link } from "react-router-dom";
 

@@ -1,7 +1,7 @@
-/*
- * Viva: Renders a named inline SVG icon from the shared icon set.
- * The SVGs are decorative when used beside controls. The surrounding text or button label supplies the accessible name.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Small SVG icons.
 
 const paths = {
   arrow: <><path d="M4 12h15" /><path d="m13 6 6 6-6 6" /></>,

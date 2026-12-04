@@ -1,10 +1,7 @@
-/*
- * Viva: Defines the shared PrintQ colour palette, typography, spacing and base element styles.
- * Feature styles reuse these values, so the welcome, account, student and shop screens feel consistent.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
-/* PrintQ - CSCS342 Web Application Development */
-/* Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371) */
+   Colours, fonts and base styles for the whole app. */
 
 :root {
   --paper: #f7f9f2;

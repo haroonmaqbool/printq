@@ -1,7 +1,7 @@
-/*
- * Viva: Builds an input with a real label and an optional validation message.
- * A generated ID links the label to the input, and aria-describedby links a validation message to its field.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Input with its label and error message.
 
 import { useId } from "react";
 import "./forms.css";

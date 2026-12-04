@@ -1,7 +1,7 @@
-/*
- * Viva: Switches between the active queue, ready-for-pickup orders and handout batches.
- * The active queue keeps Django's need-by ordering. The ready view uses the broader staff order list so orders remain available for collection.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Shop queue page with tabs: active, ready for pickup, batches.
 
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";

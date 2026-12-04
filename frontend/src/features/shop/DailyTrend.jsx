@@ -1,7 +1,7 @@
-/*
- * Viva: Draws a small seven-day bar chart from the totals returned by Django.
- * Bar lengths are scaled against the largest value in each series. The statistics page also gives the exact values in a table.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Bar chart for the last 7 days.
 
 import { campusDate } from "../../shared/lib/campus.js";
 import "./stats.css";

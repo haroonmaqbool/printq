@@ -1,7 +1,7 @@
-/*
- * Viva: Provides PDF download and the next action for one shop order.
- * The shop progresses orders from pending to printing, ready and collected. Collection requires confirmation of cash payment, and Django validates the transition.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Buttons to move an order to the next status.
 
 import { useAuth } from "../../shared/session/useAuth.js";
 import { money } from "../../shared/lib/campus.js";

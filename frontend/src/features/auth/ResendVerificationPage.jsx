@@ -1,7 +1,7 @@
-/*
- * Viva: Connects the resend-verification route to the email-only mode of the shared form.
- * The response stays generic so the screen does not disclose whether an address has an account.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Page to send the verification email again.
 
 import { AccountEmailForm } from "./AccountEmailForm.jsx";
 

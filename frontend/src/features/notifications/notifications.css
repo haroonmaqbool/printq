@@ -1,7 +1,7 @@
-/*
- * Viva: Styles the notification bell, unread count and history list.
- * Text labels distinguish unread messages, and a visually hidden live region can announce updates without cluttering the layout.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the bell and the notifications page. */
 
 .workspace-bell { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 7px; color: var(--emerald-dark); }
 .workspace-bell:hover { background: var(--sage); }

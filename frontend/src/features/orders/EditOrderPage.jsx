@@ -1,7 +1,7 @@
-/*
- * Viva: Loads an existing order and opens the shared order form if its status is pending.
- * The original document stays fixed. Django also rejects changes if the order leaves the pending state.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Edit page for a pending order.
 
 import { useParams } from "react-router-dom";
 import { useResource } from "../../shared/hooks/useResource.js";

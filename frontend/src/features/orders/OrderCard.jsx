@@ -1,7 +1,7 @@
-/*
- * Viva: Summarizes an order in the student's list with its document, status, price, date and pickup token.
- * The details link uses the order ID because pickup tokens can repeat on different days.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// One order in the My Orders list.
 
 import { Link } from "react-router-dom";
 import { Icon } from "../../shared/ui/Icon.jsx";

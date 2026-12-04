@@ -1,7 +1,7 @@
-/*
- * Viva: Centralizes Fetch requests to Django, including JSON, multipart PDF uploads and file downloads.
- * It attaches the session token, preserves Django's field errors and tells the session provider when a protected request returns 401.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// All calls to the Django API go through apiRequest (uses fetch).
 
 const apiBase = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/+$/, "");
 

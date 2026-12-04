@@ -1,11 +1,11 @@
-/*
- * Viva: Provides the shared layout for signed-in users, including role-based navigation, notifications and sign-out.
- * The route renders inside the Outlet. On page changes, focus moves to the main content so keyboard users start in the right place.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Layout after login: navbar for students or shop, bell and sign out.
 
 import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import brand from "../assets/pressline-mark.webp";
+import brand from "../assets/logo.webp";
 import { useAuth } from "../shared/session/useAuth.js";
 import { ErrorSummary } from "../shared/forms/ErrorSummary.jsx";
 import { useSubmission } from "../shared/hooks/useSubmission.js";

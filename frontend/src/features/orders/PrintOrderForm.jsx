@@ -1,7 +1,7 @@
-/*
- * Viva: Handles both creating and editing orders, including the document, page range, copies, colour, binding and campus deadline.
- * Local validation gives quick feedback. Django checks the PDF, calculates the quote and returns the final price and pickup token when the order is saved.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Order form used for both new and edit order, shows the price from Django.
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";

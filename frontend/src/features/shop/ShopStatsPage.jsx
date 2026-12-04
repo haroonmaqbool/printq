@@ -1,7 +1,7 @@
-/*
- * Viva: Loads seven days of order counts and paid cash revenue from Django.
- * The charts make trends easy to scan, while the table gives exact values and a readable alternative to the chart.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Shop statistics page: orders and revenue for the last 7 days.
 
 import { money } from "../../shared/lib/campus.js";
 import { useResource } from "../../shared/hooks/useResource.js";

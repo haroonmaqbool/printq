@@ -1,7 +1,7 @@
-/*
- * Viva: Lets shop staff edit the four print prices in PKR and saves them through Django.
- * The inputs validate positive amounts to two decimal places. Saved server values are shown after each successful update.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Form where the shop changes the prices.
 
 import { useState } from "react";
 import { useAuth } from "../../shared/session/useAuth.js";

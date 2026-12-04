@@ -1,7 +1,7 @@
-/*
- * Viva: Provides a common Download PDF button for orders, handouts and shop batches.
- * The request goes through session authentication, and download failures are shown to the user.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Download PDF button.
 
 import { useAuth } from "../session/useAuth.js";
 import { useSubmission } from "../hooks/useSubmission.js";

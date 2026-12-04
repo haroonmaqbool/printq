@@ -1,7 +1,7 @@
-/*
- * Viva: Loads and refreshes the signed-in user's notification history.
- * After marking an item as read, the screen refreshes both the history and the unread count in the header.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Notifications page, refreshes every few seconds.
 
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";

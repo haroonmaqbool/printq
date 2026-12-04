@@ -1,7 +1,7 @@
-/*
- * Viva: Reuses the standard form field and adds an accessible Show or Hide password control.
- * The toggle changes how the browser displays the input. It does not change the value or save the password.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Password input with a show/hide button.
 
 import { useState } from "react";
 import { FormField } from "./FormField.jsx";

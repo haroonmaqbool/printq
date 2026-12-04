@@ -1,7 +1,7 @@
-/*
- * Viva: Demonstrates an order moving through queued, printing and ready using local sample data.
- * Timers change the preview while it plays and are cleaned up so the demo does not keep running after navigation.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Small demo on the home page of an order going queued, printing, ready.
 
 import { useEffect, useState } from "react";
 import { Icon } from "../../shared/ui/Icon.jsx";

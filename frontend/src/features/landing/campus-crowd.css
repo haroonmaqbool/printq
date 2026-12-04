@@ -1,7 +1,7 @@
-/*
- * Viva: Arranges and animates the crowd artwork and dialogue on the welcome page.
- * Layering and responsive rules keep the effect behind the content. Reduced-motion rules limit the animation.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles and animation for the people on the home page. */
 
 .campus-scene {
   position: relative;
@@ -99,7 +99,7 @@
 [data-playing="true"] .campus-crowd-track,
 [data-playing="true"] .campus-walker img { animation-play-state: running; }
 
-/* Traverse one repeated group, starting halfway through the first copy so the scene stays covered at the seam. */
+/* move the row of people sideways in a loop */
 @keyframes campus-walk {
   from { transform: translateX(-16.6667%); }
   to { transform: translateX(-50%); }

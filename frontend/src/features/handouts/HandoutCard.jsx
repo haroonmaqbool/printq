@@ -1,7 +1,7 @@
-/*
- * Viva: Displays a shared handout with its course code, page count, uploader and actions.
- * The order link passes the handout ID to the order form. Only the uploader sees Delete, and Django decides whether deletion is allowed.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// One handout in the list, with order, download and delete buttons.
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";

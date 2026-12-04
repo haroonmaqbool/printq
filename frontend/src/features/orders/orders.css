@@ -1,7 +1,7 @@
-/*
- * Viva: Styles order cards, prices and pickup tokens in the student screens.
- * The card layout reflows on phones, and pickup tokens use consistent-width digits for easy comparison.
- */
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles for the order cards and order details. */
 
 .order-card {
   display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(8rem, max-content);

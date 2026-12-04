@@ -1,7 +1,7 @@
-/*
- * Viva: Maps Django's status values to readable labels for both student and shop screens.
- * Each status is written out so the meaning is clear without relying on colour.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Status badge (pending, printing, ready, collected).
 
 const statuses = { pending: "Pending", printing: "Printing", ready: "Ready for pickup", collected: "Collected" };
 

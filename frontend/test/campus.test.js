@@ -1,7 +1,7 @@
-/*
- * Viva: Tests date conversion at campus midnight, PKR precision and order display helpers.
- * These are small regression checks for details that can be easy to miss in manual browser testing.
- */
+// PrintQ - CSCS342 Web Application Development
+// Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+//
+// Tests for the date and money helpers (run with npm test).
 
 import assert from "node:assert/strict";
 import test from "node:test";
