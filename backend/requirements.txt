@@ -1,6 +1,6 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
-Django==5.2.20
+Django==6.1.4
 djangorestframework==3.18.3
 django-cors-headers==4.9.0
 pypdf==7.2.0
