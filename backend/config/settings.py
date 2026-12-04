@@ -1,6 +1,5 @@
-# PrintQ - Web Application Development course project
-# Team: Haroon Maqbool, Muhammad
-# Written by: Haroon Maqbool
+# PrintQ - CSCS342 Web Application Development
+# Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 #
 # Django settings. Secrets come from backend/.env (see .env.example).
 
@@ -13,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-secret-key-change-me")
-DEBUG = os.getenv("DEBUG", "True") == "True"
+DEBUG = os.getenv("DEBUG", "False") == "True"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")]
 
 # React dev server address, needed for CORS
@@ -110,8 +109,11 @@ if EMAIL_HOST_USER:
     EMAIL_HOST = "smtp.gmail.com"
     EMAIL_PORT = 587
     EMAIL_USE_TLS = True
-    EMAIL_TIMEOUT = 10  # seconds, so a slow mail server can't hang the request
+    EMAIL_TIMEOUT = 10
     DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
     DEFAULT_FROM_EMAIL = "printq@localhost"
+
+# payment gateways reject very small amounts, so smaller orders are cash only (PKR)
+MIN_ONLINE_PAYMENT = 200
