@@ -25,6 +25,8 @@ Built with React, Django REST Framework and SQLite.
 
 ## How to run
 
+You need Python 3.12 or newer and Node.js.
+
 Backend:
 
 ```
