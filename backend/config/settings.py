@@ -31,6 +31,10 @@ INSTALLED_APPS = [
     "corsheaders",
     "accounts",
     "orders",
+    "payments",
+    "handouts",
+    "notifications",
+    "shop",
 ]
 
 MIDDLEWARE = [
