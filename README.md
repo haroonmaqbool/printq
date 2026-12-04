@@ -71,6 +71,13 @@ Active order, queue, notification, and quote screens check Django again about ev
 - Students can register in the frontend and use the verification link printed in the Django terminal.
 - To try the print shop locally, run `python manage.py createsuperuser` from `backend` and sign in to the frontend with that account.
 
+## Demo data
+
+Run `python manage.py seed_demo` from `backend` (on an empty database) to fill the app with a week of data: 12 students, 8 class handouts, about 70 past orders for the charts and the ready time prediction, and a live queue for today.
+
+- Shop: `shop` / `shop12345`
+- Students: `ali`, `sara`, `ahmed`, `ayesha`, `hamza` and others / `student123`
+
 ## Folders
 
 ```
