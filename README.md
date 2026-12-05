@@ -137,4 +137,58 @@ shop/stats/                    GET
 
 ## Screenshots
 
-Coming soon.
+**Landing page**
+
+![Landing page](screenshots/01-landing.jpg)
+
+**Sign in**
+
+![Sign in](screenshots/02-login.jpg)
+
+**Create a student account**
+
+![Create a student account](screenshots/03-register.jpg)
+
+**My Orders (student)**
+
+![My Orders (student)](screenshots/04-my-orders.jpg)
+
+**New print order with live price**
+
+![New print order with live price](screenshots/05-new-order.jpg)
+
+**Order details and pickup token**
+
+![Order details and pickup token](screenshots/06-order-details.jpg)
+
+**Class handouts**
+
+![Class handouts](screenshots/07-handouts.jpg)
+
+**Notifications**
+
+![Notifications](screenshots/08-notifications.jpg)
+
+**Print shop queue**
+
+![Print shop queue](screenshots/09-shop-queue.jpg)
+
+**Print prices**
+
+![Print prices](screenshots/10-shop-prices.jpg)
+
+**Shop statistics**
+
+![Shop statistics](screenshots/11-shop-statistics.jpg)
+
+**Admin: totals for every shop**
+
+![Admin: totals for every shop](screenshots/12-admin-statistics.jpg)
+
+**Phone: My Orders**
+
+![Phone: My Orders](screenshots/13-phone-my-orders.jpg)
+
+**Phone: print shop queue**
+
+![Phone: print shop queue](screenshots/14-phone-shop-queue.jpg)
