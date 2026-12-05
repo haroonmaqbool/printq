@@ -215,8 +215,8 @@ class Command(BaseCommand):
         # accounts
         # one account per print shop, and an admin for /admin/
         for username, name in [("sblock", "S Block"), ("sinclair", "Sinclair"), ("cafestore", "Cafe Store")]:
-            User.objects.create_user(username, f"{username}@printq.test", "shop12345", first_name=name, is_staff=True)
-        User.objects.create_user("admin", "admin@printq.test", "admin12345", is_staff=True, is_superuser=True)
+            User.objects.create_user(username, f"{username}@printq.fccollege.edu.pk", "shop12345", first_name=name, is_staff=True)
+        User.objects.create_user("admin", "admin@printq.fccollege.edu.pk", "admin12345", is_staff=True, is_superuser=True)
         students = {}
         for username, first, last in STUDENTS:
             students[username] = User.objects.create_user(username, f"{username}@formanite.fccollege.edu.pk", "student123",
