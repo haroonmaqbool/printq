@@ -6,7 +6,6 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -43,8 +42,8 @@ def queue(request):
 @api_view(["PATCH"])
 @permission_classes([IsAdminUser])
 def change_status(request, pk):
-    authorized_orders = orders_for(request.user, Order.objects.select_related("student"))
-    order = get_object_or_404(authorized_orders, pk=pk)
+    # a shop can only change orders for its own location
+    order = get_object_or_404(orders_for(request.user, Order.objects), pk=pk)
     serializer = StatusSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     new_status = serializer.validated_data["status"]
@@ -54,23 +53,16 @@ def change_status(request, pk):
         return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
 
     now = timezone.now()
-    updates = {"status": new_status, "updated_at": now}
+    order.status = new_status
     if new_status == "printing":
-        updates["printing_started_at"] = now
+        order.printing_started_at = now
+        notify(order.student, f"{order} is being printed.", order)
     elif new_status == "ready":
-        updates["ready_at"] = now
+        order.ready_at = now
+        notify(order.student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
     elif new_status == "collected":
-        updates["is_paid"] = True  # cash is paid when the student collects
-
-    with transaction.atomic():
-        updated = authorized_orders.filter(pk=pk, status=order.status, pickup_shop=order.pickup_shop).update(**updates)
-        if not updated:
-            return Response({"detail": "This order has changed. Refresh the queue."}, status=status.HTTP_409_CONFLICT)
-        order.refresh_from_db()
-        if new_status == "printing":
-            notify(order.student, f"{order} is being printed.", order)
-        elif new_status == "ready":
-            notify(order.student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
+        order.is_paid = True  # cash is paid when the student collects
+    order.save()
     return Response(OrderSerializer(order).data)
 
 

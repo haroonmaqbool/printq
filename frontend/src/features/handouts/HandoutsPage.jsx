@@ -18,7 +18,7 @@ export function HandoutsPage() {
   const { state } = useLocation();
   const [notice, setNotice] = useState(state?.notice || "");
   const search = course.trim();
-  const resource = useResource("/handouts/" + (search ? "?course=" + encodeURIComponent(search) : ""), { delay: 200 });
+  const resource = useResource("/handouts/" + (search ? "?course=" + encodeURIComponent(search) : ""));
   return (
     <>
       <PageHeading title="Class handouts" description="Find a PDF shared for your course or upload one for your classmates."

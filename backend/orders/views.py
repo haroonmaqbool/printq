@@ -1,7 +1,6 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
-from django.db import transaction
 from django.http import FileResponse, Http404
 from rest_framework import status
 from rest_framework.decorators import action
@@ -46,10 +45,9 @@ class OrderViewSet(ModelViewSet):
         previous_shop = order.pickup_shop
         serializer = self.get_serializer(order, data=request.data)
         serializer.is_valid(raise_exception=True)
-        with transaction.atomic():
-            saved = serializer.save()
-            if saved.pickup_shop != previous_shop:
-                notify_shop(f"{saved} was moved to your shop.", saved, reassigned=True)
+        saved = serializer.save()
+        if saved.pickup_shop != previous_shop:
+            notify_shop(f"{saved} was moved to your shop.", saved)
         return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):

@@ -51,10 +51,24 @@ export function PrintOrderForm({ order, preselected = "" }) {
   const copiesValid = integerIn(values.copies, 1, 50);
   const options = { page_from: Number(values.page_from), page_to: Number(values.page_to), copies: Number(values.copies),
     color: values.color, binding: values.binding };
-  const quote = useResource(rangeValid && copiesValid ? "/orders/quote/" : null, {
-    postJson: JSON.stringify(options), poll: true, delay: 250,
-  });
-  const price = quote.data?.price;
+
+  // ask the server for the price every time the print options change
+  const [quote, setQuote] = useState({ price: null, error: null, loading: false });
+  const [quoteTry, setQuoteTry] = useState(0); // "Retry quote" adds 1, which asks again
+  const optionsText = JSON.stringify(options);
+  useEffect(() => {
+    if (!rangeValid || !copiesValid) {
+      setQuote({ price: null, error: null, loading: false });
+      return;
+    }
+    let stopped = false;
+    setQuote({ price: null, error: null, loading: true });
+    request("/orders/quote/", { method: "POST", body: JSON.parse(optionsText) })
+      .then((data) => { if (!stopped) setQuote({ price: data.price, error: null, loading: false }); })
+      .catch((error) => { if (!stopped) setQuote({ price: null, error, loading: false }); });
+    return () => { stopped = true; };
+  }, [optionsText, rangeValid, copiesValid, quoteTry, request]);
+  const price = quote.price;
   const update = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
   function save(event) {
@@ -170,7 +184,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
         </div>
         {quote.error && <div className="workspace-quote-error">
           <p className="field-error">{quote.error.detail}</p>
-          <button type="button" className="button button-outline" onClick={quote.reload}>Retry quote</button>
+          <button type="button" className="button button-outline" onClick={() => setQuoteTry((value) => value + 1)}>Retry quote</button>
         </div>}
         <button type="submit" className="button button-primary auth-submit" disabled={pending || !shops.data?.length}>
           {pending ? "Saving…" : order ? "Save changes" : "Place order"}
