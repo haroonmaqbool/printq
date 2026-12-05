@@ -89,15 +89,6 @@ class OrderSerializer(serializers.ModelSerializer):
         data["token"] = next_token()
         return super().create(data)
 
-    def update(self, instance, validated_data):
-        updated = Order.objects.filter(pk=instance.pk, status="pending", pickup_shop=instance.pickup_shop).update(
-            **validated_data, updated_at=timezone.now(),
-        )
-        if not updated:
-            raise serializers.ValidationError({"detail": "This order has changed. Reload it before editing again."})
-        instance.refresh_from_db()
-        return instance
-
 
 class PdfCheckSerializer(serializers.Serializer):
     file = serializers.FileField()
