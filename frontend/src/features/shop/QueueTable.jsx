@@ -22,7 +22,7 @@ export function QueueTable({ orders, onChanged }) {
             <tr key={order.id}>
               <th scope="row">
                 <strong>{orderTitle(order)}</strong>
-                <span className="shop-cell-secondary">#{order.id} · {order.student} · {money(order.price)}</span>
+                <span className="shop-cell-secondary">#{order.id} · {order.student_name || order.student} · {money(order.price)}</span>
                 <span className="shop-cell-secondary">Pages {order.page_from}–{order.page_to} · {order.copies} {order.copies === 1 ? "copy" : "copies"} · {order.color ? "Colour" : "B&W"} · {order.double_sided ? "Double-sided" : "Single-sided"} · {order.binding === "none" ? "No binding" : order.binding}</span>
               </th>
               <td>

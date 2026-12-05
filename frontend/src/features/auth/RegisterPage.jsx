@@ -17,6 +17,7 @@ import { fieldError } from "../../shared/forms/fieldError.js";
 
 export function RegisterPage() {
   const { error, pending, setError, submit } = useSubmission();
+  const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,6 +30,7 @@ export function RegisterPage() {
 
     // check the form before sending it to Django
     const fields = {};
+    if (!fullName.trim()) fields.full_name = "Enter your full name.";
     if (!/^\d{9}$/.test(username.trim())) fields.username = "Enter your 9 digit roll number.";
     if (!email.includes("@")) fields.email = "Enter a valid email address.";
     if (password.length < 8) fields.password = "Use at least 8 characters.";
@@ -39,7 +41,7 @@ export function RegisterPage() {
     }
 
     submit(async () => {
-      const body = { username: username.trim(), email: email.trim(), password, confirm_password: confirmPassword };
+      const body = { full_name: fullName.trim(), username: username.trim(), email: email.trim(), password, confirm_password: confirmPassword };
       const response = await apiRequest("/auth/register/", { method: "POST", body });
       setMessage(response.message);
     });
@@ -62,6 +64,8 @@ export function RegisterPage() {
     <AccountLayout title="Create an account" description="For FCCU students." aside={<LoginStory />}>
       <form className="account-form" onSubmit={register} noValidate aria-busy={pending}>
         <ErrorSummary error={error} />
+        <FormField label="Full name" name="full_name" autoComplete="name" maxLength={150} required
+          value={fullName} onChange={(event) => setFullName(event.target.value)} error={fieldError(error, "full_name")} />
         <FormField label="Roll number" name="username" autoComplete="username" inputMode="numeric" maxLength={9} placeholder="e.g. 271012345"
           required value={username} onChange={(event) => setUsername(event.target.value)}
           error={fieldError(error, "username")} />
