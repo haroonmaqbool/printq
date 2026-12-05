@@ -38,8 +38,8 @@
   .account-content { padding-block: 1.25rem 2.75rem; }
 }
 
-/* short screens (small laptops): tighter spacing so the register form fits without scrolling */
-@media (max-height: 800px) and (min-width: 761px) {
+/* shorter screens (most laptops): tighter spacing so the register form fits without scrolling */
+@media (max-height: 1100px) and (min-width: 761px) {
   .account-brand { padding-block: .9rem; }
   .account-content { padding-block: 1rem; }
   .account-content h1 { font-size: 2rem; }
@@ -48,8 +48,12 @@
   .account-footer { margin-top: .9rem; }
 }
 
-@media (max-height: 640px) and (min-width: 761px) {
+/* small laptops: smaller inputs as well */
+@media (max-height: 800px) and (min-width: 761px) {
   .account-brand { padding-block: .5rem; }
-  .account-content { padding-block: .5rem; }
-  .account-form { gap: .6rem; }
+  .account-content { padding-block: .25rem; }
+  .account-content h1 { font-size: 1.7rem; }
+  .account-form { gap: .55rem; margin-top: .7rem; }
+  .account-form .auth-input-wrap input { min-height: 40px; padding-block: .45rem; }
+  .account-form .field-error { font-size: .85rem; line-height: 1.3; }
 }
