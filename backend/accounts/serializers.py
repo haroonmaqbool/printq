@@ -56,10 +56,11 @@ class ResendVerificationSerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     # is_staff tells React if this user is a shop or a student, is_superuser if it is the admin
     shop_name = serializers.SerializerMethodField()
+    full_name = serializers.CharField(source="get_full_name", read_only=True)
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "is_staff", "is_superuser", "shop_name"]
+        fields = ["id", "username", "full_name", "email", "is_staff", "is_superuser", "shop_name"]
 
     def get_shop_name(self, user):
         shop = shop_of(user)

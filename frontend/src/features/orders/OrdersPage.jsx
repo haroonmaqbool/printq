@@ -1,7 +1,7 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// My Orders page: active orders and order history.
+// My Orders page: order counts, active orders and order history.
 
 import { Link, useLocation } from "react-router-dom";
 import { Icon } from "../../shared/ui/Icon.jsx";
@@ -22,8 +22,14 @@ export function OrdersPage() {
       <ResourceState resource={orders}>{(items) => {
         const active = items.filter((order) => order.status !== "collected");
         const history = items.filter((order) => order.status === "collected");
+        const ready = items.filter((order) => order.status === "ready");
         return (
           <>
+            <div className="order-counts">
+              <p><strong>{active.length}</strong> Active</p>
+              <p><strong>{ready.length}</strong> Ready to collect</p>
+              <p><strong>{history.length}</strong> Collected</p>
+            </div>
             <section className="workspace-section" aria-labelledby="active-orders">
               <h2 id="active-orders">Active orders</h2>
               {active.length ? <div className="workspace-stack">{active.map((order) => <OrderCard key={order.id} order={order} />)}</div>

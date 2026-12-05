@@ -25,3 +25,13 @@
   .order-card-main { grid-column: 1 / -1; }
   .order-card-price { text-align: right; }
 }
+
+/* three small count boxes at the top of My Orders */
+.order-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-bottom: 2rem; }
+.order-counts p { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--muted); }
+.order-counts strong { display: block; color: var(--ink); font: 600 2rem/1.1 var(--serif); }
+@media (max-width: 550px) {
+  .order-counts { gap: .5rem; }
+  .order-counts p { padding: .75rem; font-size: .85rem; }
+  .order-counts strong { font-size: 1.6rem; }
+}
