@@ -1,9 +1,8 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Picture next to the login form (just decoration).
+// Picture next to the login form (just decoration): two rows of people walking in a loop.
 
-import { useEffect, useRef, useState } from "react";
 import peep1 from "../../assets/crowd/peep-01.svg";
 import peep2 from "../../assets/crowd/peep-02.svg";
 import peep3 from "../../assets/crowd/peep-04.svg";
@@ -16,45 +15,44 @@ import "./login-story.css";
 const rear = [peep4, peep3, peep6, peep1];
 const front = [peep6, peep2, peep5, peep4];
 
-function CrowdRow({ figures, depth }) {
+// what the first three people in the front row are saying
+const notes = [
+  ["class", <>“Need this before my 10:00 class.”</>],
+  ["file", <><Icon name="file" /> CS-301 handout · 24 pages</>],
+  ["ready", <span>Your order is ready, token <strong>084</strong>.</span>],
+];
+
+function CrowdRow({ figures, depth, withNotes = false }) {
+  // the row is drawn twice side by side, so when the first copy walks out the second one is already there
+  const people = [...figures, ...figures];
   return (
     <div className={`login-crowd login-crowd--${depth}`}>
-      {figures.map((src) => <img key={src} src={src} alt="" width="240" height="324" />)}
+      <div className="login-track">
+        {people.map((src, index) => {
+          const note = withNotes ? notes[index % figures.length] : null;
+          return (
+            // the note is inside the person, so it walks with them
+            <span className="login-person" key={index}>
+              {note && <p className={`story-note story-note--${note[0]}`}>{note[1]}</p>}
+              <img src={src} alt="" width="240" height="324" />
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 export function LoginStory() {
-  const artRef = useRef(null);
-  const [walking, setWalking] = useState(false);
-
-  useEffect(() => {
-    const art = artRef.current;
-    if (!art) return;
-
-    const visiblePortion = 0.25;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < visiblePortion) return;
-      setWalking(true);
-      observer.disconnect();
-    }, { threshold: visiblePortion });
-
-    observer.observe(art);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <aside className="login-story" aria-labelledby="campus-printing">
       <div className="login-story-copy">
-        <h2 id="campus-printing">Campus printing,<br /> between classes.</h2>
+        <h2 id="campus-printing">Campus printing,<br /> between classes</h2>
         <p>Send a PDF or course handout from anywhere. Check when it’s ready and show your pickup token at the counter.</p>
       </div>
-      <div className="login-story-art" data-walking={walking} ref={artRef} aria-hidden="true">
+      <div className="login-story-art" aria-hidden="true">
         <CrowdRow figures={rear} depth="back" />
-        <CrowdRow figures={front} depth="front" />
-        <p className="story-note story-note--class">“Need this before my 10:00 class.”</p>
-        <p className="story-note story-note--file"><Icon name="file" /> CS-301 handout · 24 pages</p>
-        <p className="story-note story-note--ready"><span>Your order is ready — token <strong>084</strong>.</span></p>
+        <CrowdRow figures={front} depth="front" withNotes />
       </div>
     </aside>
   );
