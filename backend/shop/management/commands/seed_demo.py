@@ -21,30 +21,30 @@ from shop.models import PriceSetting
 
 # roll number (used as the username), first name, last name
 STUDENTS = [
-    ("25-10421", "Ali", "Raza"),
-    ("25-10388", "Sara", "Khan"),
-    ("24-11032", "Ahmed", "Sheikh"),
-    ("25-10517", "Ayesha", "Malik"),
-    ("23-12204", "Hamza", "Qureshi"),
-    ("24-11290", "Fatima", "Butt"),
-    ("23-12077", "Bilal", "Chaudhry"),
-    ("25-10609", "Zainab", "Iqbal"),
-    ("24-11145", "Usman", "Tariq"),
-    ("22-13018", "Maryam", "Javed"),
-    ("23-12351", "Hassan", "Mirza"),
-    ("25-10733", "Hira", "Aslam"),
+    ("271042113", "Ali", "Raza"),
+    ("271038826", "Sara", "Khan"),
+    ("261103254", "Ahmed", "Sheikh"),
+    ("271051738", "Ayesha", "Malik"),
+    ("251220461", "Hamza", "Qureshi"),
+    ("261129017", "Fatima", "Butt"),
+    ("251207795", "Bilal", "Chaudhry"),
+    ("271060942", "Zainab", "Iqbal"),
+    ("261114563", "Usman", "Tariq"),
+    ("241301886", "Maryam", "Javed"),
+    ("251235170", "Hassan", "Mirza"),
+    ("271073309", "Hira", "Aslam"),
 ]
 
 # uploader roll number, course code, title, pages
 HANDOUTS = [
-    ("25-10421", "CS-301", "Database Systems Lab Manual", 24),
-    ("25-10388", "MATH-201", "Calculus II Lecture Notes", 36),
-    ("25-10517", "ENGL-101", "Academic Writing Course Reader", 48),
-    ("23-12204", "PHYS-101", "Physics Lab Worksheets", 16),
-    ("24-11290", "ECON-102", "Microeconomics Past Papers", 20),
-    ("23-12077", "STAT-201", "Probability Formula Sheet", 2),
-    ("25-10609", "BIOL-101", "Cell Biology Lecture Slides", 30),
-    ("24-11145", "CS-211", "Data Structures Practice Problems", 12),
+    ("271042113", "CS-301", "Database Systems Lab Manual", 24),
+    ("271038826", "MATH-201", "Calculus II Lecture Notes", 36),
+    ("271051738", "ENGL-101", "Academic Writing Course Reader", 48),
+    ("251220461", "PHYS-101", "Physics Lab Worksheets", 16),
+    ("261129017", "ECON-102", "Microeconomics Past Papers", 20),
+    ("251207795", "STAT-201", "Probability Formula Sheet", 2),
+    ("271060942", "BIOL-101", "Cell Biology Lecture Slides", 30),
+    ("261114563", "CS-211", "Data Structures Practice Problems", 12),
 ]
 
 # department and teacher printed on the cover of each handout
@@ -287,5 +287,5 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("Demo data created."))
         self.stdout.write("Shops:    sblock, sinclair, cafestore / shop12345")
         self.stdout.write("Admin:    admin / admin12345  (sees every shop, and /admin/)")
-        self.stdout.write("Students: 25-10421, 25-10388, 24-11032 and 9 more / student123")
+        self.stdout.write("Students: 271042113, 271038826, 261103254 and 9 more / student123")
         self.stdout.write(f"{len(handouts)} handouts, {past_orders} past orders, {len(statuses)} orders today")
