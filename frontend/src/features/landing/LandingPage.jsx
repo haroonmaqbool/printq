@@ -1,7 +1,7 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Welcome screen with the moving crowd, a sign in button and the how it works popup.
+// Welcome screen with the moving crowd, a try now button and the how it works popup.
 
 import { useRef } from "react";
 import { Link } from "react-router-dom";
@@ -17,6 +17,7 @@ export function LandingPage() {
   const howItWorks = useRef(null);
   const destination = user?.is_staff ? "/shop" : user ? "/" : "/login";
   const action = user?.is_staff ? "Open shop queue" : user ? "My Orders" : "Sign in";
+  const heroAction = user ? action : "Try now";
 
   return (
     <div className="welcome-page">
@@ -38,11 +39,8 @@ export function LandingPage() {
         <section className="hero" aria-labelledby="hero-heading">
           <div className="page-width hero-copy">
             <h1 id="hero-heading">Campus printing, on your schedule</h1>
-            <p className="hero-description">
-              Send a PDF or class handout ahead, follow your order, and head to the print shop when it’s ready.
-            </p>
             <div className="hero-actions">
-              <Link className="button button-primary" to={destination}>{action} <Icon name="arrow" /></Link>
+              <Link className="button button-primary" to={destination}>{heroAction} <Icon name="arrow" /></Link>
             </div>
             <p className="hero-credits">
               Built by <a href="https://github.com/haroonmaqbool">Haroon Maqbool</a>
