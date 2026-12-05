@@ -15,7 +15,7 @@ from orders.models import Order
 
 class ShopLoginTests(APITestCase):
     def setUp(self):
-        student = User.objects.create_user("25-10001")
+        student = User.objects.create_user("271000101")
         self.sblock = User.objects.create_user("sblock", is_staff=True)
         self.sinclair = User.objects.create_user("sinclair", is_staff=True)
         self.order = Order.objects.create(

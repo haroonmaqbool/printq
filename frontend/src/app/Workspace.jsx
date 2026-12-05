@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import brand from "../assets/logo.webp";
 import { useAuth } from "../shared/session/useAuth.js";
+import { apiBase } from "../shared/api/client.js";
 import { ErrorSummary } from "../shared/forms/ErrorSummary.jsx";
 import { useSubmission } from "../shared/hooks/useSubmission.js";
 import { useResource } from "../shared/hooks/useResource.js";
@@ -37,9 +38,11 @@ export function Workspace() {
           <nav className="workspace-nav" aria-label="Main navigation">
             <NavLink to="/welcome" end>Home</NavLink>
             {links.map(([url, label]) => <NavLink key={url} end={url !== "/handouts"} to={url}>{label}</NavLink>)}
+            {/* the admin also gets Django admin, where every student, shop and order can be seen */}
+            {user.is_superuser && <a href={apiBase.replace(/\/api$/, "/admin/")}>Admin panel</a>}
           </nav>
           <div className="workspace-account">
-            <span className="workspace-identity">{user.shop_name || user.username}</span>
+            <span className="workspace-identity">{user.is_superuser ? "Admin" : user.shop_name || user.username}</span>
             <NotificationBell resource={unread} />
             <button type="button" className="button button-outline" disabled={pending} onClick={() => submit(logout)}>
               {pending ? "Signing out…" : "Sign out"}

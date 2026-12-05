@@ -77,7 +77,7 @@ Run `python manage.py seed_demo` from `backend` (on an empty database) to fill t
 
 - Print shops: `sblock`, `sinclair`, `cafestore` / `shop12345` (each shop only sees the orders collected from it)
 - Admin: `admin` / `admin12345` (sees every shop, and Django admin at `/admin/`)
-- Students log in with their roll number: `25-10421`, `25-10388`, `24-11032` and others / `student123`
+- Students log in with their roll number: `271042113`, `271038826`, `261103254` and others / `student123`
 - Orders are picked up from one of the campus print shops: S Block, Sinclair or Cafe Store
 
 ## Folders

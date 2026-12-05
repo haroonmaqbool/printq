@@ -15,12 +15,17 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["username", "email", "password", "confirm_password"]
-        extra_kwargs = {"email": {"required": True, "allow_blank": False}}
+        extra_kwargs = {
+            "email": {"required": True, "allow_blank": False},
+            "username": {"validators": []},  # validate_username below gives a clearer message
+        }
 
     def validate_username(self, value):
-        # "Ali" and "ali" count as the same username
-        if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("A user with that username already exists.")
+        # students sign up with their 9 digit FCCU roll number, it is also their username
+        if not (value.isdigit() and len(value) == 9):
+            raise serializers.ValidationError("Enter your 9 digit roll number.")
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("An account with this roll number already exists.")
         return value
 
     def validate_email(self, value):
@@ -49,12 +54,12 @@ class ResendVerificationSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    # is_staff tells React if this user is the shop or a student
+    # is_staff tells React if this user is a shop or a student, is_superuser if it is the admin
     shop_name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "is_staff", "shop_name"]
+        fields = ["id", "username", "email", "is_staff", "is_superuser", "shop_name"]
 
     def get_shop_name(self, user):
         shop = shop_of(user)
