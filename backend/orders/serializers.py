@@ -3,6 +3,8 @@
 #
 # Checks order forms and works out the price on the server.
 
+from datetime import time
+
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -45,6 +47,10 @@ class OrderSerializer(serializers.ModelSerializer):
     def validate_need_by(self, value):
         if value <= timezone.now():
             raise serializers.ValidationError("The need-by time must be in the future.")
+        # the print shops are open from 8:00 am to 5:00 pm (campus time)
+        campus_time = timezone.localtime(value).time()
+        if campus_time < time(8, 0) or campus_time > time(17, 0):
+            raise serializers.ValidationError("Choose a time between 8:00 am and 5:00 pm, when the shops are open.")
         return value
 
     def validate(self, data):
