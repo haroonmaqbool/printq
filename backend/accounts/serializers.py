@@ -4,12 +4,14 @@
 # Checks the data sent by the register, login and resend forms.
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError as PasswordError
+from django.contrib.auth.password_validation import validate_password
 from orders.models import Order, shop_of
 from rest_framework import serializers
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
 
     class Meta:
@@ -36,6 +38,12 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, data):
         if data["password"] != data["confirm_password"]:
             raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        # Django's default checks: not too short, not too common, not only numbers, not like the roll number
+        user = User(username=data["username"], email=data["email"])
+        try:
+            validate_password(data["password"], user)
+        except PasswordError as error:
+            raise serializers.ValidationError({"password": list(error.messages)})
         return data
 
     def create(self, validated_data):

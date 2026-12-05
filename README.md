@@ -130,7 +130,6 @@ notifications/?unread=true     GET
 notifications/<id>/read/       PATCH
 
 shop/queue/                    GET
-shop/batches/                  GET
 shop/orders/<id>/status/       PATCH
 shop/prices/                   GET, PUT
 shop/stats/                    GET

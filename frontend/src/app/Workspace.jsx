@@ -24,8 +24,9 @@ export function Workspace() {
     main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);
-  const links = user.is_staff
-    ? [["/shop", "Queue"], ["/shop/prices", "Prices"], ["/shop/stats", "Statistics"]]
+  // the admin only looks at statistics, the shops run the queue
+  const links = user.is_superuser ? [["/shop/stats", "Statistics"]]
+    : user.is_staff ? [["/shop", "Queue"], ["/shop/prices", "Prices"], ["/shop/stats", "Statistics"]]
     : [["/", "My Orders"], ["/orders/new", "New order"], ["/handouts", "Handouts"]];
   return (
     <>

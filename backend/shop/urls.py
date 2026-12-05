@@ -7,7 +7,6 @@ from . import views
 
 urlpatterns = [
     path("queue/", views.queue),
-    path("batches/", views.batches),
     path("orders/<int:pk>/status/", views.change_status),
     path("prices/", views.prices),
     path("stats/", views.stats),

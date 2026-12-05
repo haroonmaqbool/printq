@@ -1,13 +1,13 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 #
-# Shop side: print queue, handout batches, status changes, prices and stats.
+# Shop side: print queue, status changes, prices and stats.
 
 from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Count, Sum
+from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -32,19 +32,6 @@ NEXT_STATUS = {"pending": "printing", "printing": "ready", "ready": "collected"}
 def queue(request):
     orders = orders_for(request.user, Order.objects).filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
     return Response(OrderSerializer(orders, many=True).data)
-
-
-@api_view(["GET"])
-@permission_classes([IsAdminUser])
-def batches(request):
-    # pending handout orders grouped by handout (like GROUP BY in SQL),
-    # so the shop can print them together
-    batches = (
-        orders_for(request.user, Order.objects).filter(status="pending", handout__isnull=False)
-        .values("handout", "handout__course_code", "handout__title")
-        .annotate(orders=Count("id"), total_copies=Sum("copies"))
-    )
-    return Response(list(batches))
 
 
 @api_view(["PATCH"])
