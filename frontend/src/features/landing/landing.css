@@ -19,30 +19,15 @@
 .header-links button:hover { color: var(--emerald-dark); text-decoration: underline; text-underline-offset: 4px; }
 
 .how-it-works {
-  width: min(34rem, calc(100% - 2rem));
-  padding: 1.75rem;
-  border: 0;
-  border-radius: 12px;
+  width: min(30rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   color: var(--ink);
 }
-.how-it-works::backdrop { background: #1f242180; }
-.how-it-works h2 { font: 600 1.6rem/1.2 var(--serif); }
-.how-it-works ol { display: grid; gap: 1.1rem; margin: 1.25rem 0 1.5rem; padding: 0; list-style: none; }
-.how-it-works li { display: flex; gap: .9rem; }
-.how-it-works h3 { font-size: 1.05rem; }
-.how-it-works p { margin-top: .2rem; color: var(--muted); line-height: 1.5; }
-.how-it-works .button { width: 100%; }
-.how-number {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  color: var(--white);
-  background: var(--emerald);
-  font-weight: 700;
-}
+.how-it-works::backdrop { background: rgba(0, 0, 0, .4); }
+.how-it-works h2 { font-size: 1.4rem; }
+.how-it-works ol { margin: 1rem 0 1.25rem; padding-left: 1.25rem; line-height: 1.7; }
 
 .hero {
   padding-top: clamp(2rem, 7svh, 4.75rem);
