@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, { method = "GET", body, token, signal, onUnauthorized, download = false } = {}) {
+export async function apiRequest(path, { method = "GET", body, token, onUnauthorized, download = false } = {}) {
   const headers = new Headers({ Accept: download ? "*/*" : "application/json" });
   if (token) headers.set("Authorization", `Token ${token}`);
   // files are sent as FormData, everything else as JSON
@@ -29,10 +29,8 @@ export async function apiRequest(path, { method = "GET", body, token, signal, on
       method,
       headers,
       body: isForm ? body : JSON.stringify(body),
-      signal,
     });
-  } catch (error) {
-    if (error.name === "AbortError") throw error; // the page stopped the request itself
+  } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
   }
 

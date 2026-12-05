@@ -1,48 +1,43 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Hook that loads data from the API. With poll: true it loads again every 5 seconds,
-// so new orders and status changes show up without refreshing the page.
+// Hook that loads data from the API for a page. With poll: true it loads again
+// every 5 seconds, so new orders and status changes show up without a refresh.
 
 import { useEffect, useState } from "react";
 import { useAuth } from "../session/useAuth.js";
 
-export function useResource(path, { poll = false, delay = 0, postJson } = {}) {
+export function useResource(path, { poll = false } = {}) {
   const { request } = useAuth();
-  // key says which request the saved data belongs to
-  const key = path + " " + (postJson ?? "");
-  const [result, setResult] = useState({ key: null, data: null, error: null });
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
   const [version, setVersion] = useState(0); // reload() adds 1, which loads again
 
   useEffect(() => {
+    setData(null);
+    setError(null);
     if (!path) return;
-    let stopped = false; // set when the page closes, so we ignore late answers
+    let stopped = false; // set when the page closes, so late answers are ignored
 
     async function load() {
-      const options = postJson ? { method: "POST", body: JSON.parse(postJson) } : {};
       try {
-        const data = await request(path, options);
-        if (!stopped) setResult({ key, data, error: null });
-      } catch (error) {
-        // keep the last data on screen if a refresh fails
-        if (!stopped) setResult((old) => ({ key, data: old.key === key ? old.data : null, error }));
+        const result = await request(path);
+        if (!stopped) {
+          setData(result);
+          setError(null);
+        }
+      } catch (err) {
+        if (!stopped) setError(err);
       }
     }
 
-    const first = setTimeout(load, delay);
-    const repeat = poll ? setInterval(load, 5000) : null;
+    load();
+    const timer = poll ? setInterval(load, 5000) : null;
     return () => {
       stopped = true;
-      clearTimeout(first);
-      clearInterval(repeat);
+      clearInterval(timer);
     };
-  }, [key, path, postJson, poll, delay, version, request]);
+  }, [path, poll, version, request]);
 
-  const current = result.key === key; // false until the data for this path has arrived
-  return {
-    data: current ? result.data : null,
-    error: current ? result.error : null,
-    loading: Boolean(path) && !current,
-    reload: () => setVersion((value) => value + 1),
-  };
+  return { data, error, reload: () => setVersion((value) => value + 1) };
 }

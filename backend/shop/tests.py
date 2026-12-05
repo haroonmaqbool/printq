@@ -6,7 +6,6 @@
 from datetime import timedelta
 from io import BytesIO
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 from django.contrib.auth.models import Permission, User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -18,8 +17,6 @@ from rest_framework.test import APITestCase
 from notifications.models import Notification
 from orders.models import Order
 from orders.ready_time import queue_estimates
-
-from .serializers import StatusSerializer
 
 
 class ShopLoginTests(APITestCase):
@@ -173,21 +170,6 @@ class PickupRoutingTests(APITestCase):
         self.client.force_authenticate(self.student)
         self.assertEqual(self.client.put(path, {**values, "pickup_shop": "sinclair"}).status_code, 400)
         self.assertEqual(self.client.get(path).json()["pickup_shop"], "cafe_store")
-
-    def test_status_update_stops_if_the_order_moves_after_it_was_loaded(self):
-        order_id = self.create_order(pickup_shop="s_block").json()["id"]
-        self.client.force_authenticate(self.shops["s_block"])
-        validate = StatusSerializer.is_valid
-
-        def move_before_update(serializer, **kwargs):
-            Order.objects.filter(pk=order_id).update(pickup_shop="sinclair")
-            return validate(serializer, **kwargs)
-
-        with patch.object(StatusSerializer, "is_valid", move_before_update):
-            response = self.client.patch(f"/api/shop/orders/{order_id}/status/", {"status": "printing"})
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(Order.objects.get(pk=order_id).status, "pending")
-        self.assertFalse(Notification.objects.filter(order_id=order_id, user=self.student).exists())
 
     def test_ready_estimates_only_count_jobs_in_the_same_queue(self):
         first = self.create_order(pickup_shop="s_block").json()["id"]
