@@ -254,7 +254,7 @@ class Command(BaseCommand):
                 past_orders += 1
 
         # today: some orders already collected, some ready, one printing, the rest waiting in the queue.
-        # There is a CS-301 lab tomorrow, so 4 of the pending orders are the lab manual (one batch).
+        # There is a CS-301 lab tomorrow, so 4 of the pending orders are the lab manual.
         statuses = ["collected"] * 3 + ["ready"] * 2 + ["printing"] + ["pending"] * 7
         lab_manual_tokens = [7, 9, 10, 12]
         # placed between 8:00 and now (from midnight if the seed runs before 8:30), so the tokens stay on today

@@ -15,8 +15,8 @@ import "./landing.css";
 export function LandingPage() {
   const { user } = useAuth();
   const howItWorks = useRef(null);
-  const destination = user?.is_staff ? "/shop" : user ? "/" : "/login";
-  const action = user?.is_staff ? "Open shop queue" : user ? "My Orders" : "Sign in";
+  const destination = user?.is_superuser ? "/shop/stats" : user?.is_staff ? "/shop" : user ? "/" : "/login";
+  const action = user?.is_superuser ? "Statistics" : user?.is_staff ? "Open shop queue" : user ? "My Orders" : "Sign in";
   const heroAction = user ? action : "Try now";
 
   return (

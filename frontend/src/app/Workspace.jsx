@@ -24,8 +24,9 @@ export function Workspace() {
     main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);
-  const links = user.is_staff
-    ? [["/shop", "Queue"], ["/shop/prices", "Prices"], ["/shop/stats", "Statistics"]]
+  // the admin only looks at statistics, the shops run the queue
+  const links = user.is_superuser ? [["/shop/stats", "Statistics"]]
+    : user.is_staff ? [["/shop", "Queue"], ["/shop/prices", "Prices"], ["/shop/stats", "Statistics"]]
     : [["/", "My Orders"], ["/orders/new", "New order"], ["/handouts", "Handouts"]];
   return (
     <>
@@ -36,13 +37,12 @@ export function Workspace() {
             <span className="brand-mark"><img src={brand} alt="" width="34" height="34" /></span>PrintQ FCCU
           </Link>
           <nav className="workspace-nav" aria-label="Main navigation">
-            <NavLink to="/welcome" end>Home</NavLink>
             {links.map(([url, label]) => <NavLink key={url} end={url !== "/handouts"} to={url}>{label}</NavLink>)}
             {/* the admin also gets Django admin, where every student, shop and order can be seen */}
             {user.is_superuser && <a href={apiBase.replace(/\/api$/, "/admin/")}>Admin panel</a>}
           </nav>
           <div className="workspace-account">
-            <span className="workspace-identity">{user.is_superuser ? "Admin" : user.shop_name || user.username}</span>
+            <span className="workspace-identity">{user.is_superuser ? "Admin" : user.shop_name || user.full_name || user.username}</span>
             <NotificationBell resource={unread} />
             <button type="button" className="button button-outline" disabled={pending} onClick={() => submit(logout)}>
               {pending ? "Signing out…" : "Sign out"}

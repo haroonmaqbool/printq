@@ -29,7 +29,7 @@ export function SessionGate({ children, student, staff, guest = false }) {
   // signed out: the home page shows the landing page, other pages ask to sign in
   if (!user) return guest ? children : <Navigate to={pathname === "/" ? "/welcome" : "/login"} replace />;
 
-  const home = user.is_staff ? "/shop" : "/";
+  const home = user.is_superuser ? "/shop/stats" : user.is_staff ? "/shop" : "/";
   if (guest || (student && user.is_staff)) return <Navigate to={home} replace />;
   if (staff && !user.is_staff) {
     return (

@@ -1,7 +1,7 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Shop queue page with tabs: active, ready for pickup, batches.
+// Shop queue page with two tabs: active orders and ready for pickup.
 
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -9,14 +9,12 @@ import { useResource } from "../../shared/hooks/useResource.js";
 import { Notice } from "../../shared/ui/Notice.jsx";
 import { PageHeading } from "../../shared/ui/PageHeading.jsx";
 import { ResourceState } from "../../shared/ui/ResourceState.jsx";
-import { BatchList } from "./BatchList.jsx";
 import { QueueTable } from "./QueueTable.jsx";
 import "./queue.css";
 
 const shopViews = {
   active: { label: "Active queue", endpoint: "/shop/queue/", empty: "No pending or printing orders." },
   ready: { label: "Ready for pickup", endpoint: "/orders/", empty: "No orders are waiting for pickup." },
-  batches: { label: "Handout batches", endpoint: "/shop/batches/", empty: "No pending handout batches." },
 };
 
 export function ShopQueuePage() {
@@ -48,7 +46,7 @@ export function ShopQueuePage() {
         const rows = tab === "ready" ? items.filter((order) => order.status === "ready")
           .sort((left, right) => Date.parse(left.ready_at || left.updated_at) - Date.parse(right.ready_at || right.updated_at)) : items;
         if (!rows.length) return <Notice title={view.empty} />;
-        return tab === "batches" ? <BatchList batches={rows} /> : <QueueTable orders={rows} onChanged={onChanged} />;
+        return <QueueTable orders={rows} onChanged={onChanged} />;
       }}</ResourceState>
     </>
   );

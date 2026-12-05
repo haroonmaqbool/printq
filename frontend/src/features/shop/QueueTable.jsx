@@ -3,7 +3,7 @@
 //
 // Table of orders in the shop queue.
 
-import { campusDate, campusTime, money } from "../../shared/lib/campus.js";
+import { campusTime, money } from "../../shared/lib/campus.js";
 import { orderTitle, tokenLabel } from "../orders/orderPresentation.js";
 import { OrderStatus } from "../orders/OrderStatus.jsx";
 import { QueueOrderActions } from "./QueueOrderActions.jsx";
@@ -12,31 +12,30 @@ import "./queue.css";
 export function QueueTable({ orders, onChanged }) {
   return (
     <div className="workspace-panel">
-      <table className="shop-table" role="table" aria-label="Print orders">
-        <thead role="rowgroup"><tr role="row">
-          <th scope="col" role="columnheader">Order</th><th scope="col" role="columnheader">Schedule</th>
-          <th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Actions</th>
+      <table className="shop-table" aria-label="Print orders">
+        <thead><tr>
+          <th scope="col">Order</th><th scope="col">Token</th><th scope="col">Need by</th>
+          <th scope="col">Status</th><th scope="col">Actions</th>
         </tr></thead>
-        <tbody role="rowgroup">
+        <tbody>
           {orders.map((order) => (
-            <tr key={order.id} role="row">
-              <th scope="row" role="rowheader">
-                <span className="shop-cell-label" aria-hidden="true">Order</span>
+            <tr key={order.id}>
+              <th scope="row">
                 <strong>{orderTitle(order)}</strong>
-                <span className="shop-cell-secondary">#{order.id} · {order.student} · {campusDate(order.created_at)}</span>
-                <span className="shop-cell-secondary">{order.page_from}–{order.page_to} · {order.copies} {order.copies === 1 ? "copy" : "copies"} · {order.color ? "Colour" : "B&W"} · {order.double_sided ? "Double-sided" : "Single-sided"} · {order.binding === "none" ? "No binding" : order.binding}</span>
+                <span className="shop-cell-secondary">#{order.id} · {order.student} · {money(order.price)}</span>
+                <span className="shop-cell-secondary">Pages {order.page_from}–{order.page_to} · {order.copies} {order.copies === 1 ? "copy" : "copies"} · {order.color ? "Colour" : "B&W"} · {order.double_sided ? "Double-sided" : "Single-sided"} · {order.binding === "none" ? "No binding" : order.binding}</span>
               </th>
-              <td role="cell">
-                <span className="shop-cell-label" aria-hidden="true">Schedule</span><strong>{campusTime(order.need_by)}</strong>
-                <span className="shop-cell-secondary">{order.ready_at ? "Ready " + campusTime(order.ready_at)
-                  : order.estimated_ready_at ? "Estimated " + campusTime(order.estimated_ready_at) : "Estimate unavailable"}</span>
+              <td>
+                <span className="shop-cell-label" aria-hidden="true">Token</span>
+                <b className="workspace-code">{tokenLabel(order.token)}</b>
+                <span className="shop-cell-secondary">{order.pickup_shop_name}</span>
               </td>
-              <td role="cell">
-                <span className="shop-cell-label" aria-hidden="true">Status</span><OrderStatus status={order.status} />
-                <span className="shop-cell-secondary">Token <b className="workspace-code">{tokenLabel(order.token)}</b> · {order.pickup_shop_name}</span>
-                <span className="shop-cell-secondary">{money(order.price)} · {order.is_paid ? "Paid" : "Cash at pickup"}</span>
+              <td>
+                <span className="shop-cell-label" aria-hidden="true">Need by</span>{campusTime(order.need_by)}
+                {order.estimated_ready_at && !order.ready_at && <span className="shop-cell-secondary">Ready about {campusTime(order.estimated_ready_at)}</span>}
               </td>
-              <td role="cell"><span className="shop-cell-label" aria-hidden="true">Actions</span><QueueOrderActions order={order} onChanged={onChanged} /></td>
+              <td><span className="shop-cell-label" aria-hidden="true">Status</span><OrderStatus status={order.status} /></td>
+              <td><span className="shop-cell-label" aria-hidden="true">Actions</span><QueueOrderActions order={order} onChanged={onChanged} /></td>
             </tr>
           ))}
         </tbody>
