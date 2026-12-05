@@ -47,8 +47,13 @@ export function LoginStory() {
   return (
     <aside className="login-story" aria-labelledby="campus-printing">
       <div className="login-story-copy">
-        <h2 id="campus-printing">Campus printing,<br /> between classes</h2>
-        <p>Send a PDF or course handout from anywhere. Check when it’s ready and show your pickup token at the counter.</p>
+        <h2 id="campus-printing">Skip the line at the print shop</h2>
+        <p>Order your prints before you reach campus and collect them between classes.</p>
+        <ul className="login-points">
+          <li>Upload a PDF or pick a class handout</li>
+          <li>See the price and get a token number</li>
+          <li>Collect it when it is ready, pay in cash</li>
+        </ul>
       </div>
       <div className="login-story-art" aria-hidden="true">
         <CrowdRow figures={rear} depth="back" />

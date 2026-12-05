@@ -14,8 +14,23 @@
 }
 
 .login-story-copy { padding: clamp(2.5rem, 8vh, 6rem) clamp(1.75rem, 6vw, 6rem) 0; }
-.login-story h2 { font: 600 clamp(2rem, 3.4vw, 3rem)/1.15 var(--serif); }
-.login-story-copy p { max-width: 34ch; margin-top: 1rem; color: var(--muted); line-height: 1.6; }
+.login-story h2 { max-width: 16ch; color: var(--ink); font: 600 clamp(1.8rem, 2.8vw, 2.5rem)/1.2 var(--serif); }
+.login-story-copy p { max-width: 38ch; margin-top: .75rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
+.login-points { display: grid; gap: .5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; color: var(--ink); }
+.login-points li { display: flex; align-items: center; gap: .6rem; }
+/* small green tick before each point */
+.login-points li::before {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  color: var(--white);
+  background: var(--emerald);
+  font-size: .75rem;
+  content: "✓";
+}
 .login-story-art { position: relative; min-width: 0; overflow: hidden; }
 
 /* front row walks right, back row walks left, forever; it holds two copies of the people, so moving by half looks seamless */
