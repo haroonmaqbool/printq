@@ -6,6 +6,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("locations/", views.locations),
     path("queue/", views.queue),
     path("orders/<int:pk>/status/", views.change_status),
     path("prices/", views.prices),

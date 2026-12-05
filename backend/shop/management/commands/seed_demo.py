@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from handouts.models import Handout
 from notifications.notify import notify, notify_shop
-from orders.models import Order
+from orders.models import Order, SHOP_LOGINS
 from orders.pricing import calculate_price
 from shop.models import PriceSetting
 
@@ -224,7 +224,9 @@ class Command(BaseCommand):
 
         # accounts
         # one account per print shop, and an admin for /admin/
-        for username, name in [("sblock", "S Block"), ("sinclair", "Sinclair"), ("cafestore", "Cafe Store")]:
+        shop_names = dict(Order.SHOP_CHOICES)
+        for username, code in SHOP_LOGINS.items():
+            name = shop_names[code]
             User.objects.create_user(username, f"{username}@printq.fccollege.edu.pk", "admin", first_name=name, is_staff=True)
         User.objects.create_user("admin", "admin@printq.fccollege.edu.pk", "admin", is_staff=True, is_superuser=True)
         students = {}
