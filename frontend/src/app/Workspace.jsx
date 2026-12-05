@@ -39,7 +39,7 @@ export function Workspace() {
             {links.map(([url, label]) => <NavLink key={url} end={url !== "/handouts"} to={url}>{label}</NavLink>)}
           </nav>
           <div className="workspace-account">
-            <span className="workspace-identity">{user.username}</span>
+            <span className="workspace-identity">{user.shop_name || user.username}</span>
             <NotificationBell resource={unread} />
             <button type="button" className="button button-outline" disabled={pending} onClick={() => submit(logout)}>
               {pending ? "Signing out…" : "Sign out"}

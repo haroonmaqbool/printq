@@ -12,7 +12,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from notifications.notify import notify_shop
 
-from .models import Order
+from .models import Order, orders_for
 from .pricing import calculate_price
 from .serializers import OrderSerializer, PdfCheckSerializer, QuoteSerializer
 
@@ -24,7 +24,7 @@ class OrderViewSet(ModelViewSet):
     def get_queryset(self):
         orders = Order.objects.select_related("student", "handout")
         if self.request.user.is_staff:
-            return orders
+            return orders_for(self.request.user, orders)
         return orders.filter(student=self.request.user)
 
     def create(self, request, *args, **kwargs):
