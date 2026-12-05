@@ -1,0 +1,145 @@
+/* PrintQ - CSCS342 Web Application Development
+   Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
+
+   Styles and animation for the people on the home page. */
+
+.campus-scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: clamp(16rem, 26vw, 23rem);
+  margin-top: clamp(1.1rem, 3vw, 2.7rem);
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbfcf8 0%, var(--sage) 72%, #dce9dc 100%);
+}
+
+/* the people stand in a box at the bottom, the bubbles sit right above it */
+.campus-crowd { position: relative; flex: none; height: clamp(10rem, 17.5vw, 16.5rem); pointer-events: none; }
+.campus-crowd-lane { position: absolute; inset: 0; pointer-events: none; }
+
+.campus-crowd-lane { width: max(100%, 42rem); }
+
+.campus-crowd-lane--back {
+  --walk-duration: 41s;
+  --walk-delay: -12s;
+  --walk-direction: reverse;
+  --figure-width: clamp(6.2rem, 11.5vw, 10.8rem);
+  --ground: min(.5vw, .5rem);
+  opacity: .48;
+}
+
+.campus-crowd-lane--front {
+  --walk-duration: 28s;
+  --walk-delay: -3s;
+  --walk-direction: normal;
+  --facing: -1;
+  --figure-width: clamp(6.8rem, 13vw, 12.5rem);
+  --ground: clamp(-5rem, -5.1vw, -3rem);
+}
+
+.campus-crowd-track {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  width: 300%;
+  transform: translateX(-16.6667%);
+  animation: campus-walk var(--walk-duration) linear var(--walk-delay) infinite var(--walk-direction) paused;
+}
+
+.campus-crowd-group { position: relative; flex: 0 0 calc(100% / 3); }
+
+.campus-walker {
+  position: absolute;
+  bottom: var(--ground);
+  left: var(--position);
+  width: calc(var(--figure-width) * var(--size));
+  transform: translateX(-50%);
+}
+
+.campus-walker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  scale: var(--facing, 1) 1;
+  animation: campus-step .65s ease-in-out var(--step-delay) infinite paused;
+}
+
+[data-playing="true"] .campus-crowd-track,
+[data-playing="true"] .campus-walker img { animation-play-state: running; }
+
+/* move the row of people sideways in a loop */
+@keyframes campus-walk {
+  from { transform: translateX(-16.6667%); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes campus-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* sits on top of the person's head and moves with them */
+.campus-bubble {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + .4rem);
+  left: 30%;
+  width: max-content;
+  max-width: 15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .5rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 15px #1f242111;
+  color: var(--ink);
+  font-size: clamp(.76rem, 1.2vw, .95rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+
+
+.campus-bubble::after {
+  position: absolute;
+  bottom: -.28rem;
+  left: 1.15rem;
+  width: .5rem;
+  height: .5rem;
+  transform: rotate(45deg);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  content: "";
+}
+
+.campus-bubble span {
+  padding: .22rem .35rem;
+  border-radius: 5px;
+  color: var(--emerald-dark);
+  background: var(--sage);
+  font: 600 .75em/1.25 var(--mono);
+}
+
+.campus-bubble[data-topic="Pickup"] span { background: var(--amber); color: var(--amber-ink); }
+
+[data-playing="true"] .campus-bubble { animation: campus-speech var(--motion-enter) ease-out both; }
+
+@keyframes campus-speech {
+  from { opacity: 0; translate: 0 5px; }
+}
+
+@media (max-width: 640px) {
+  .campus-bubble { max-width: 10rem; font-size: .72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-crowd-track,
+  .campus-walker img,
+  [data-playing="true"] .campus-bubble { animation: none; }
+}
