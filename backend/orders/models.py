@@ -4,6 +4,20 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+# each print shop signs in with its own account, the username tells us which shop it is
+SHOP_LOGINS = {"sblock": "s_block", "sinclair": "sinclair", "cafestore": "cafe_store"}
+
+
+def shop_of(user):
+    # the shop code for a shop account, or None for the admin (the admin sees every shop)
+    return SHOP_LOGINS.get(user.username) if user.is_staff else None
+
+
+def orders_for(user, orders):
+    # a shop only works with the orders that will be collected from it
+    shop = shop_of(user)
+    return orders.filter(pickup_shop=shop) if shop else orders
+
 
 class Order(models.Model):
     STATUS_CHOICES = [

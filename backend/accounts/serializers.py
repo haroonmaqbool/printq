@@ -4,6 +4,7 @@
 # Checks the data sent by the register, login and resend forms.
 
 from django.contrib.auth.models import User
+from orders.models import Order, shop_of
 from rest_framework import serializers
 
 
@@ -49,6 +50,12 @@ class ResendVerificationSerializer(serializers.Serializer):
 
 class UserSerializer(serializers.ModelSerializer):
     # is_staff tells React if this user is the shop or a student
+    shop_name = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "username", "email", "is_staff"]
+        fields = ["id", "username", "email", "is_staff", "shop_name"]
+
+    def get_shop_name(self, user):
+        shop = shop_of(user)
+        return dict(Order.SHOP_CHOICES)[shop] if shop else ""

@@ -17,7 +17,7 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from notifications.notify import notify
-from orders.models import Order
+from orders.models import Order, orders_for
 from orders.serializers import OrderSerializer
 
 from .models import PriceSetting
@@ -30,7 +30,7 @@ NEXT_STATUS = {"pending": "printing", "printing": "ready", "ready": "collected"}
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def queue(request):
-    orders = Order.objects.filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
+    orders = orders_for(request.user, Order.objects).filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
     return Response(OrderSerializer(orders, many=True).data)
 
 
@@ -40,7 +40,7 @@ def batches(request):
     # pending handout orders grouped by handout (like GROUP BY in SQL),
     # so the shop can print them together
     batches = (
-        Order.objects.filter(status="pending", handout__isnull=False)
+        orders_for(request.user, Order.objects).filter(status="pending", handout__isnull=False)
         .values("handout", "handout__course_code", "handout__title")
         .annotate(orders=Count("id"), total_copies=Sum("copies"))
     )
@@ -50,7 +50,7 @@ def batches(request):
 @api_view(["PATCH"])
 @permission_classes([IsAdminUser])
 def change_status(request, pk):
-    order = get_object_or_404(Order, pk=pk)
+    order = get_object_or_404(orders_for(request.user, Order.objects), pk=pk)
     serializer = StatusSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     new_status = serializer.validated_data["status"]
@@ -101,7 +101,7 @@ def stats(request):
     data = []
     for i in range(7):
         day = today - timedelta(days=6 - i)  # oldest day first
-        day_orders = Order.objects.filter(created_at__date=day)
+        day_orders = orders_for(request.user, Order.objects).filter(created_at__date=day)
         revenue = day_orders.filter(is_paid=True).aggregate(total=Sum("price"))["total"] or Decimal("0")
         data.append(
             {

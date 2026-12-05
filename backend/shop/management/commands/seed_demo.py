@@ -203,16 +203,18 @@ class Command(BaseCommand):
     help = "Create demo users, handouts and orders"
 
     def handle(self, *args, **options):
-        if User.objects.filter(username="shop").exists():
-            self.stdout.write("Demo data already exists (user 'shop' found). Nothing done.")
+        if User.objects.filter(username="sblock").exists():
+            self.stdout.write("Demo data already exists (user 'sblock' found). Nothing done.")
             return
 
         random.seed(1)  # same data on every run
         now = timezone.localtime()  # Karachi time, so the days match the stats page
 
         # accounts
-        User.objects.create_user("shop", "shop@printq.test", "shop12345", first_name="Print", last_name="Shop",
-                                 is_staff=True, is_superuser=True)
+        # one account per print shop, and an admin for /admin/
+        for username, name in [("sblock", "S Block"), ("sinclair", "Sinclair"), ("cafestore", "Cafe Store")]:
+            User.objects.create_user(username, f"{username}@printq.test", "shop12345", first_name=name, is_staff=True)
+        User.objects.create_user("admin", "admin@printq.test", "admin12345", is_staff=True, is_superuser=True)
         students = {}
         for username, first, last in STUDENTS:
             students[username] = User.objects.create_user(username, f"{username}@formanite.test", "student123",
@@ -283,6 +285,7 @@ class Command(BaseCommand):
             Order.objects.filter(pk=order.pk).update(**changes)
 
         self.stdout.write(self.style.SUCCESS("Demo data created."))
-        self.stdout.write("Shop:     shop / shop12345  (admin at /admin/)")
+        self.stdout.write("Shops:    sblock, sinclair, cafestore / shop12345")
+        self.stdout.write("Admin:    admin / admin12345  (sees every shop, and /admin/)")
         self.stdout.write("Students: 25-10421, 25-10388, 24-11032 and 9 more / student123")
         self.stdout.write(f"{len(handouts)} handouts, {past_orders} past orders, {len(statuses)} orders today")

@@ -75,7 +75,8 @@ Active order, queue, notification, and quote screens check Django again about ev
 
 Run `python manage.py seed_demo` from `backend` (on an empty database) to fill the app with a week of data: 12 students, 8 class handouts, about 70 past orders for the charts and the ready time prediction, and a live queue for today.
 
-- Shop: `shop` / `shop12345`
+- Print shops: `sblock`, `sinclair`, `cafestore` / `shop12345` (each shop only sees the orders collected from it)
+- Admin: `admin` / `admin12345` (sees every shop, and Django admin at `/admin/`)
 - Students log in with their roll number: `25-10421`, `25-10388`, `24-11032` and others / `student123`
 - Orders are picked up from one of the campus print shops: S Block, Sinclair or Cafe Store
 
