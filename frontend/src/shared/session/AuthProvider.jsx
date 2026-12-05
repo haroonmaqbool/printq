@@ -43,8 +43,8 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  async function login(credentials, signal) {
-    const session = await apiRequest("/auth/login/", { method: "POST", body: credentials, signal });
+  async function login(credentials) {
+    const session = await apiRequest("/auth/login/", { method: "POST", body: credentials });
     localStorage.setItem(tokenKey, session.token);
     setToken(session.token);
     setUser(session.user);
@@ -53,9 +53,9 @@ export function AuthProvider({ children }) {
     return session.user;
   }
 
-  async function logout(signal) {
+  async function logout() {
     try {
-      await apiRequest("/auth/logout/", { method: "POST", token, signal });
+      await apiRequest("/auth/logout/", { method: "POST", token });
     } catch (error) {
       if (error.status !== 401) throw error; // token already gone is fine
     }

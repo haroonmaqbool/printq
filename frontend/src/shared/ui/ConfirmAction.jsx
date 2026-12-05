@@ -28,9 +28,9 @@ export function ConfirmAction({ trigger, title, message, confirm, onConfirm, dan
           <button type="button" className="button button-outline" autoFocus disabled={pending}
             onClick={() => dialog.current.close()}>Go back</button>
           <button type="button" className={danger ? "button button-danger" : "button button-primary"} disabled={pending}
-            onClick={() => submit(async (signal) => {
-              await onConfirm(signal);
-              if (!signal.aborted) dialog.current?.close();
+            onClick={() => submit(async () => {
+              await onConfirm();
+              dialog.current?.close();
             })}>{pending ? "Saving…" : confirm}</button>
         </div>
       </dialog>

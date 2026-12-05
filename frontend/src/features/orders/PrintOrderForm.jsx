@@ -70,7 +70,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
     else if (clock < "08:00" || clock > "17:00") fields.need_by = "Choose a time between 8:00 am and 5:00 pm, when the shops are open.";
     if (Object.keys(fields).length) return setError(new ApiError(400, "Check the highlighted fields.", fields));
     if (!price || quote.error) return setError(new ApiError(400, "Wait for the price estimate or retry the quote."));
-    submit(async (signal) => {
+    submit(async () => {
       let body = { ...options, double_sided: values.double_sided, need_by: needBy, pickup_shop: values.pickup_shop };
       if (!order && source === "pdf") {
         const multipart = new FormData();
@@ -81,9 +81,9 @@ export function PrintOrderForm({ order, preselected = "" }) {
         body.handout = handout.id;
       }
       const saved = await request(order ? "/orders/" + order.id + "/" : "/orders/", {
-        method: order ? "PUT" : "POST", body, signal,
+        method: order ? "PUT" : "POST", body,
       });
-      if (!signal.aborted) navigate("/orders/" + saved.id, { replace: true,
+      navigate("/orders/" + saved.id, { replace: true,
         state: { notice: order ? "Order updated." : "Order placed. Show your pickup token at the counter." } });
     });
   }

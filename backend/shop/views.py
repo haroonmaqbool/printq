@@ -6,7 +6,6 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -42,26 +41,20 @@ def change_status(request, pk):
     serializer.is_valid(raise_exception=True)
     new_status = serializer.validated_data["status"]
 
-    now = timezone.now()
-    changes = {"status": new_status, "updated_at": now}
-    message = None
-    if new_status == "printing":
-        changes["printing_started_at"] = now
-        message = f"{order} is being printed."
-    elif new_status == "ready":
-        changes["ready_at"] = now
-        message = f"{order} is ready for pickup at {order.get_pickup_shop_display()}."
-    elif new_status == "collected":
-        changes["is_paid"] = True
+    # orders only move one step: pending -> printing -> ready -> collected
+    if NEXT_STATUS.get(order.status) != new_status:
+        return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
 
-    with transaction.atomic():
-        if NEXT_STATUS.get(order.status) != new_status or not Order.objects.filter(
-            pk=pk, status=order.status,
-        ).update(**changes):
-            return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
-        order.refresh_from_db()
-        if message:
-            notify(order.student, message, order)
+    order.status = new_status
+    if new_status == "printing":
+        order.printing_started_at = timezone.now()
+        notify(order.student, f"{order} is being printed.", order)
+    elif new_status == "ready":
+        order.ready_at = timezone.now()
+        notify(order.student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
+    elif new_status == "collected":
+        order.is_paid = True  # cash is paid when the student collects
+    order.save()
     return Response(OrderSerializer(order).data)
 
 

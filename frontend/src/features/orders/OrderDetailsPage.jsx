@@ -45,14 +45,14 @@ export function OrderDetailsPage() {
                   <Link className="button button-outline" to={"/orders/" + order.id + "/edit"}>Edit order</Link>
                   <ConfirmAction danger trigger="Cancel order" title="Cancel this order?" confirm="Cancel order"
                     message="The print shop will no longer see this order in its queue."
-                    onConfirm={async (signal) => {
+                    onConfirm={async () => {
                       try {
-                        await request("/orders/" + order.id + "/", { method: "DELETE", signal });
+                        await request("/orders/" + order.id + "/", { method: "DELETE" });
                       } catch (error) {
-                        if (!signal.aborted && (error.status === 400 || error.status === 404)) resource.reload();
+                        if (error.status === 400 || error.status === 404) resource.reload();
                         throw error;
                       }
-                      if (!signal.aborted) navigate("/", { replace: true, state: { notice: "Order cancelled." } });
+                      navigate("/", { replace: true, state: { notice: "Order cancelled." } });
                     }} />
                 </>
               )}
