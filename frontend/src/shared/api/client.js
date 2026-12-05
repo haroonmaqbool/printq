@@ -3,7 +3,7 @@
 //
 // All calls to the Django API go through apiRequest (uses fetch).
 
-const apiBase = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/+$/, "");
+export const apiBase = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(status, detail, fields = {}) {
