@@ -40,3 +40,12 @@ class ShopLoginTests(APITestCase):
         self.client.force_authenticate(self.sinclair)
         response = self.client.patch(f"/api/shop/orders/{self.order.id}/status/", {"status": "printing"})
         self.assertEqual(response.status_code, 200)
+
+    def test_only_admin_sees_totals_for_every_shop(self):
+        self.client.force_authenticate(self.sblock)
+        self.assertEqual(self.client.get("/api/shop/totals/").status_code, 403)
+        admin = User.objects.create_user("admin", is_staff=True, is_superuser=True)
+        self.client.force_authenticate(admin)
+        totals = {row["shop"]: row["orders"] for row in self.client.get("/api/shop/totals/").data}
+        self.assertEqual(totals["Sinclair"], 1)
+        self.assertEqual(totals["S Block"], 0)

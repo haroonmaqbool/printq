@@ -122,6 +122,8 @@
 .stats-table tbody tr:last-child > * { border-bottom: 0; }
 .stats-table td, .stats-table thead th:not(:first-child) { text-align: right; }
 .stats-table td { white-space: nowrap; }
+.stats-table .stats-total > * { border-top: 2px solid var(--line); font-weight: 700; }
+.stats-shops { margin-bottom: .7rem; }
 
 /* small phones: tighter table so amounts stay on one line */
 @media (max-width: 420px) {

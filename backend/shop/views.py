@@ -111,3 +111,17 @@ def stats(request):
             }
         )
     return Response(data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def shop_totals(request):
+    # only the admin sees every shop side by side, a shop only sees its own stats
+    if not request.user.is_superuser:
+        raise PermissionDenied("Only the admin can see every shop.")
+    data = []
+    for code, name in Order.SHOP_CHOICES:
+        shop_orders = Order.objects.filter(pickup_shop=code)
+        revenue = shop_orders.filter(is_paid=True).aggregate(total=Sum("price"))["total"] or Decimal("0")
+        data.append({"shop": name, "orders": shop_orders.count(), "revenue": f"{revenue:.2f}"})
+    return Response(data)
