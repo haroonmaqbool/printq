@@ -215,11 +215,11 @@ class Command(BaseCommand):
         # accounts
         # one account per print shop, and an admin for /admin/
         for username, name in [("sblock", "S Block"), ("sinclair", "Sinclair"), ("cafestore", "Cafe Store")]:
-            User.objects.create_user(username, f"{username}@printq.fccollege.edu.pk", "shop12345", first_name=name, is_staff=True)
-        User.objects.create_user("admin", "admin@printq.fccollege.edu.pk", "admin12345", is_staff=True, is_superuser=True)
+            User.objects.create_user(username, f"{username}@printq.fccollege.edu.pk", "admin", first_name=name, is_staff=True)
+        User.objects.create_user("admin", "admin@printq.fccollege.edu.pk", "admin", is_staff=True, is_superuser=True)
         students = {}
         for username, first, last in STUDENTS:
-            students[username] = User.objects.create_user(username, f"{username}@formanite.fccollege.edu.pk", "student123",
+            students[username] = User.objects.create_user(username, f"{username}@formanite.fccollege.edu.pk", "student",
                                                           first_name=first, last_name=last)
         student_list = list(students.values())
 
@@ -287,7 +287,7 @@ class Command(BaseCommand):
             Order.objects.filter(pk=order.pk).update(**changes)
 
         self.stdout.write(self.style.SUCCESS("Demo data created."))
-        self.stdout.write("Shops:    sblock, sinclair, cafestore / shop12345")
-        self.stdout.write("Admin:    admin / admin12345  (sees every shop, and /admin/)")
-        self.stdout.write("Students: 271042113, 271038826, 261103254 and 11 more / student123")
+        self.stdout.write("Shops:    sblock, sinclair, cafestore / admin")
+        self.stdout.write("Admin:    admin / admin  (sees every shop, and /admin/)")
+        self.stdout.write("Students: 271042113, 271038826, 261103254 and 11 more / student")
         self.stdout.write(f"{len(handouts)} handouts, {past_orders} past orders, {len(statuses)} orders today")

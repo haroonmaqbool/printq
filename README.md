@@ -82,9 +82,9 @@ After `seed_demo`:
 
 | Who | Username | Password |
 | --- | --- | --- |
-| Student | `271042113`, or our own roll numbers `271047778` and `271048371` | `student123` |
-| Print shop | `sblock`, `sinclair` or `cafestore` | `shop12345` |
-| Admin | `admin` | `admin12345` |
+| Student | `271042113`, or our own roll numbers `271047778` and `271048371` | `student` |
+| Print shop | `sblock`, `sinclair` or `cafestore` | `admin` |
+| Admin | `admin` | `admin` |
 
 Each shop only sees its own orders. The admin sees all of them and can open Django admin at `/admin/`.
 
