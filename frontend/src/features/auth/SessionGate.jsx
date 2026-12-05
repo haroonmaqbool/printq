@@ -1,15 +1,16 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Protects pages: guests go to login, students and shop only see their own pages.
+// Protects pages: guests go to the landing page or login, students and shop only see their own pages.
 
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../shared/session/useAuth.js";
 import { AccountLayout } from "./AccountLayout.jsx";
 import { ErrorSummary } from "../../shared/forms/ErrorSummary.jsx";
 
 export function SessionGate({ children, student, staff, guest = false }) {
   const { user, loading, sessionError, refreshUser, forgetSession } = useAuth();
+  const { pathname } = useLocation();
 
   if (loading) {
     return <AccountLayout title="Checking your session"><p className="account-result" role="status">Please wait…</p></AccountLayout>;
@@ -25,7 +26,8 @@ export function SessionGate({ children, student, staff, guest = false }) {
       </AccountLayout>
     );
   }
-  if (!user) return guest ? children : <Navigate to="/login" replace />;
+  // signed out: the home page shows the landing page, other pages ask to sign in
+  if (!user) return guest ? children : <Navigate to={pathname === "/" ? "/welcome" : "/login"} replace />;
 
   const home = user.is_staff ? "/shop" : "/";
   if (guest || (student && user.is_staff)) return <Navigate to={home} replace />;
