@@ -3,7 +3,7 @@
 //
 // Layout after login: navbar for students or shop, bell and sign out.
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import brand from "../assets/logo.webp";
 import { useAuth } from "../shared/session/useAuth.js";
@@ -19,9 +19,8 @@ export function Workspace() {
   const { error, pending, submit } = useSubmission();
   const { pathname } = useLocation();
   const unread = useResource("/notifications/?unread=true", { poll: true });
-  const main = useRef(null);
+  // start each new page at the top
   useEffect(() => {
-    main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);
   // the admin only looks at statistics, the shops run the queue
@@ -50,7 +49,7 @@ export function Workspace() {
           </div>
         </div>
       </header>
-      <main className="page-width workspace" id="workspace-main" tabIndex={-1} ref={main}>
+      <main className="page-width workspace" id="workspace-main">
         <ErrorSummary error={error} />
         <Outlet context={{ refreshUnread: unread.reload }} />
       </main>

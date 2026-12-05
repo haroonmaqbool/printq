@@ -27,10 +27,7 @@ export function ShopQueuePage() {
   function onChanged(saved) {
     const messages = { printing: "is printing.", ready: "is ready for pickup.", collected: "was collected and marked paid." };
     setNotice("Order #" + saved.id + " " + messages[saved.status]);
-    resource.update((orders) => tab === "active" && saved.status === "ready"
-      ? orders.filter((order) => order.id !== saved.id)
-      : orders.map((order) => order.id === saved.id ? saved : order));
-    resource.reload();
+    resource.reload(); // load the list again from Django
   }
   return (
     <>
@@ -43,8 +40,8 @@ export function ShopQueuePage() {
       </div>
       {notice && <p className="workspace-success" role="status">{notice}</p>}
       <ResourceState resource={resource}>{(items) => {
-        const rows = tab === "ready" ? items.filter((order) => order.status === "ready")
-          .sort((left, right) => Date.parse(left.ready_at || left.updated_at) - Date.parse(right.ready_at || right.updated_at)) : items;
+        // the shop's order list has every status, so keep only the ready ones
+        const rows = tab === "ready" ? items.filter((order) => order.status === "ready") : items;
         if (!rows.length) return <Notice title={view.empty} />;
         return <QueueTable orders={rows} onChanged={onChanged} />;
       }}</ResourceState>

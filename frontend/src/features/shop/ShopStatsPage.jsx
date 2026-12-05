@@ -46,7 +46,7 @@ export function ShopStatsPage() {
   return (
     <>
       <PageHeading title={user.is_superuser ? "All shops statistics" : "Print shop statistics"}
-        description="Seven campus dates, including today. Paid revenue is grouped by order date."
+        description="Orders and paid revenue for the last 7 days."
         back={user.is_superuser ? null : ["/shop", "Print shop queue"]} />
       {user.is_superuser && <div className="workspace-stack stats-shops"><ShopTotals /></div>}
       <ResourceState resource={resource}>{(records) => records.length ? (
@@ -56,7 +56,7 @@ export function ShopStatsPage() {
             <DailyTrend title="Paid revenue" records={records} field="revenue" format={money} />
           </div>
         </div>
-      ) : <Notice title="No statistics available">Daily totals will appear when the shop has order activity.</Notice>}</ResourceState>
+      ) : <Notice title="No orders in the last 7 days." />}</ResourceState>
     </>
   );
 }

@@ -44,6 +44,5 @@ export function useResource(path, { poll = false, delay = 0, postJson } = {}) {
     error: current ? result.error : null,
     loading: Boolean(path) && !current,
     reload: () => setVersion((value) => value + 1),
-    update: (change) => setResult((old) => (old.data === null ? old : { ...old, data: change(old.data) })),
   };
 }
