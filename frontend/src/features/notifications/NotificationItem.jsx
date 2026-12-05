@@ -13,9 +13,9 @@ import "./notifications.css";
 export function NotificationItem({ item, onRead }) {
   const { user, request } = useAuth();
   const { error, pending, submit } = useSubmission();
-  async function markRead(signal) {
-    const saved = await request("/notifications/" + item.id + "/read/", { method: "PATCH", signal });
-    if (!signal.aborted) onRead(saved.id);
+  async function markRead() {
+    const saved = await request("/notifications/" + item.id + "/read/", { method: "PATCH" });
+    onRead(saved.id);
   }
   return (
     <li className="workspace-panel workspace-padded notification-item">

@@ -25,8 +25,8 @@ export function ResendVerificationPage() {
       setError({ detail: "Check the highlighted fields and try again.", fields: { email: "Enter a valid email address." } });
       return;
     }
-    submit(async (signal) => {
-      const response = await apiRequest("/auth/resend-verification/", { method: "POST", body: { email: email.trim() }, signal });
+    submit(async () => {
+      const response = await apiRequest("/auth/resend-verification/", { method: "POST", body: { email: email.trim() } });
       setMessage(response.message);
     });
   }

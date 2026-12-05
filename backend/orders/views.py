@@ -1,9 +1,7 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
-from django.db import transaction
 from django.http import FileResponse, Http404
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -54,14 +52,9 @@ class OrderViewSet(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         order = self.get_changeable_order()
-        with transaction.atomic():
-            # Claim the pending row before deleting so printing cannot start in between.
-            claimed = Order.objects.filter(pk=order.pk, status="pending").update(updated_at=timezone.now())
-            if not claimed:
-                raise ValidationError({"detail": "You can only change an order while it is pending."})
-            order.delete()
-            if order.file:
-                transaction.on_commit(lambda: order.file.delete(save=False), robust=True)
+        if order.file:
+            order.file.delete(save=False)  # remove the PDF from disk
+        order.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])

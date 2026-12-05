@@ -3,9 +3,8 @@
 //
 // Downloads a PDF from the API with the login token.
 
-export async function savePdf(request, path, fallback, signal) {
-  const { blob, disposition } = await request(path, { download: true, signal });
-  if (signal?.aborted) return;
+export async function savePdf(request, path, fallback) {
+  const { blob, disposition } = await request(path, { download: true });
   const match = disposition?.match(/filename="?([^";]+)"?/i);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

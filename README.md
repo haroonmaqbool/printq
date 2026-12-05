@@ -1,57 +1,72 @@
-# PrintQ
+# PrintQ FCCU
 
-Skip the line at the campus print shop.
+An online ordering system for the print shops at Forman Christian College.
 
-Before exams the photocopy shop at FCCU always has a long line, and half the class is printing the same lab manual. With PrintQ you upload your PDF from your phone, pick how you want it printed, and get a token number. The shop prints it, you get a notification, and you walk in and collect it.
+Before exams the campus print shops have long queues, and many students wait to print the same lab manual. With PrintQ a student uploads a PDF (or picks a class handout), chooses the print settings, sees the price and gets a pickup token. The shop works through a queue sorted by when each order is needed, and the student is notified when the order is ready to collect.
 
-Live: https://printq-fccu.netlify.app
+- **Live site:** https://printq-fccu.netlify.app
+- **API:** https://haroonmaqbool.pythonanywhere.com/api/
 
-Final project for CSCS342 Web Application Development by:
-- [Haroon Maqbool](https://github.com/haroonmaqbool) (271047778)
-- [Muhammad Bin Saleem](https://github.com/mbscodes) (271048371)
+## Team
 
-Built with React, Django REST Framework and SQLite.
+Final project for CSCS342 Web Application Development.
 
-## What it does
+| Name | Roll number |
+| --- | --- |
+| [Haroon Maqbool](https://github.com/haroonmaqbool) | 271047778 |
+| [Muhammad Bin Saleem](https://github.com/mbscodes) | 271048371 |
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React, React Router, CSS3, Fetch API |
+| Backend | Django, Django REST Framework, token authentication |
+| Database | SQLite |
+| Hosting | Netlify (frontend), PythonAnywhere (backend) |
+
+## Features
 
 **Students**
-- Sign up with their roll number and verify their email
-- Upload a PDF, choose pages, copies, colour, double sided and binding, and see the price before ordering
+- Sign up with an FCCU roll number and verify the email address
+- Upload a PDF or choose a class handout, then pick pages, copies, colour, sides, binding and pickup shop
+- See the price before ordering, and choose a need-by time between 8:00 am and 5:00 pm
 - Edit or cancel an order while it is still pending
-- Find class handouts by course code (e.g. CS-301) instead of uploading the same file again
-- See an estimated ready time and get notified when the order is ready
+- Track each order and get a notification when it is being printed and when it is ready
 
-**Print shop**
-- A queue sorted by when each student needs their prints
-- Move orders from pending to printing, ready and collected
-- Change prices
+**Print shops** (S Block, Sinclair, Cafe Store)
+- A queue of their own orders, sorted by need-by time
+- Move each order from pending to printing, ready and collected (cash is paid at pickup)
+- Set the print prices
 - See orders and revenue for the last 7 days
 
-Payment is cash at pickup.
+**Admin**
+- Orders and revenue for every shop, with a total
+- Django admin for all users, orders and handouts
 
 ## Course requirements
 
-| Requirement | Where it is |
+| Requirement | How PrintQ meets it |
 | --- | --- |
-| Login / Register | `accounts` app, `LoginPage.jsx`, `RegisterPage.jsx` |
-| CRUD | Orders: create, view, edit, cancel |
-| API integration | React calls the Django API with `fetch` |
-| Database | SQLite through Django models |
-| Form validation | Frontend forms and DRF serializers |
-| Routing | React Router |
-| Error handling | Error messages on every form and page |
-| Responsive design | Works on phones, tablets and desktops |
-| Email verification | Link sent after sign up |
-| Charts | Shop stats page |
-| Notifications | Bell icon, checks for updates every 5 seconds |
-| File upload | PDF orders and handouts |
-| AI/ML | Ready time predicted with linear regression on past orders |
+| Login / Register | Roll number sign up and login with token authentication |
+| Responsive design | Layouts for phones, tablets and desktops |
+| CRUD operations | Orders can be created, viewed, edited and cancelled; handouts can be uploaded and deleted |
+| API integration | The React app talks to the Django REST API with `fetch` |
+| Database connectivity | Django models stored in SQLite |
+| Form validation | Checked in the browser and again by DRF serializers (roll number, password strength, page range, need-by time) |
+| Navigation routing | React Router, with separate pages for students, shops and the admin |
+| Error handling | Field errors on forms, and clear messages when data cannot be loaded or saved |
+| Email verification | A verification link is emailed after sign up |
+| Charts and graphs | Daily orders and revenue charts on the statistics page |
+| Real-time notifications | Notifications refresh every 5 seconds |
+| File uploading | PDF orders and class handouts |
+| AI/ML | Estimated ready time from a linear regression on how long past orders took |
 
-## Run it locally
+## Getting started
 
-You need Python 3.12+ and Node.js 20+. Use two terminals.
+Requirements: Python 3.12 or newer and Node.js 20 or newer. Run the backend and frontend in separate terminals.
 
-Backend:
+**Backend**
 
 ```
 cd backend
@@ -64,7 +79,9 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Frontend:
+On macOS or Linux, use `source venv/bin/activate` and `cp` instead of `copy`.
+
+**Frontend**
 
 ```
 cd frontend
@@ -72,123 +89,76 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. On Mac/Linux use `source venv/bin/activate` and `cp` instead of `copy`.
+Open http://localhost:5173. Verification emails are printed in the backend terminal unless a Gmail address and app password are set in `backend/.env`.
 
-Verification emails are printed in the backend terminal unless you add a Gmail address and app password to `backend/.env`.
+**Tests**
 
-## Demo logins
+```
+cd backend && python manage.py test
+cd frontend && npm test
+```
 
-After `seed_demo`:
+## Demo accounts
 
-| Who | Username | Password |
+Created by `python manage.py seed_demo`:
+
+| Role | Username | Password |
 | --- | --- | --- |
-| Student | `271042113`, or our own roll numbers `271047778` and `271048371` | `student` |
-| Print shop | `sblock`, `sinclair` or `cafestore` | `admin` |
+| Student | `271047778`, `271048371`, `271042113` | `student` |
+| Print shop | `sblock`, `sinclair`, `cafestore` | `admin` |
 | Admin | `admin` | `admin` |
 
-Each shop only sees its own orders. The admin sees all of them and can open Django admin at `/admin/`.
-
-## Folders
+## Project structure
 
 ```
 backend/
-  config/          settings and main urls
+  config/          settings and main URLs
   accounts/        sign up, email verification, login
   orders/          orders, pricing, PDF page count, ready time
   handouts/        class handouts
-  shop/            queue, order status, prices, stats
+  shop/            queue, order status, prices, statistics
   notifications/   notifications
 frontend/src/
   app/             routes and the signed-in layout
-  features/        one folder per feature (auth, orders, handouts, shop, ...)
-  shared/          API client, forms, buttons and styles used everywhere
+  features/        one folder per feature (auth, orders, handouts, shop, notifications)
+  shared/          API client, forms and reusable components
 ```
 
 ## API
 
-Everything is under `/api/`. After login, send `Authorization: Token <token>` with each request.
+All endpoints are under `/api/`. After login, send `Authorization: Token <token>` with each request.
 
-```
-auth/register/                 POST
-auth/verify/<uid>/<token>/     GET
-auth/resend-verification/      POST
-auth/login/                    POST
-auth/logout/                   POST
-auth/me/                       GET
-
-orders/                        GET, POST
-orders/<id>/                   GET, PUT, DELETE
-orders/<id>/file/              GET
-orders/quote/                  POST
-orders/check-pdf/              POST
-
-handouts/?course=CS-301        GET, POST
-handouts/<id>/                 DELETE
-handouts/<id>/file/            GET
-
-notifications/?unread=true     GET
-notifications/<id>/read/       PATCH
-
-shop/queue/                    GET
-shop/orders/<id>/status/       PATCH
-shop/prices/                   GET, PUT
-shop/stats/                    GET
-```
+| Endpoint | Methods | Used by |
+| --- | --- | --- |
+| `auth/register/` | POST | Anyone |
+| `auth/verify/<uid>/<token>/` | GET | Anyone |
+| `auth/resend-verification/` | POST | Anyone |
+| `auth/login/` | POST | Anyone |
+| `auth/logout/` | POST | Signed in |
+| `auth/me/` | GET | Signed in |
+| `orders/` | GET, POST | Students (shops can only read) |
+| `orders/<id>/` | GET, PUT, DELETE | Students |
+| `orders/<id>/file/` | GET | Students, shops |
+| `orders/quote/` | POST | Students |
+| `orders/check-pdf/` | POST | Students |
+| `handouts/?course=CS-301` | GET, POST | Signed in |
+| `handouts/<id>/` | DELETE | Uploader |
+| `handouts/<id>/file/` | GET | Signed in |
+| `notifications/?unread=true` | GET | Signed in |
+| `notifications/<id>/read/` | PATCH | Signed in |
+| `shop/queue/` | GET | Shops |
+| `shop/orders/<id>/status/` | PATCH | Shops |
+| `shop/prices/` | GET, PUT | Shops |
+| `shop/stats/` | GET | Shops, admin |
+| `shop/totals/` | GET | Admin |
 
 ## Screenshots
 
-**Landing page**
-
-![Landing page](screenshots/01-landing.jpg)
-
-**Sign in**
-
-![Sign in](screenshots/02-login.jpg)
-
-**Create a student account**
-
-![Create a student account](screenshots/03-register.jpg)
-
-**My Orders (student)**
-
-![My Orders (student)](screenshots/04-my-orders.jpg)
-
-**New print order with live price**
-
-![New print order with live price](screenshots/05-new-order.jpg)
-
-**Order details and pickup token**
-
-![Order details and pickup token](screenshots/06-order-details.jpg)
-
-**Class handouts**
-
-![Class handouts](screenshots/07-handouts.jpg)
-
-**Notifications**
-
-![Notifications](screenshots/08-notifications.jpg)
-
-**Print shop queue**
-
-![Print shop queue](screenshots/09-shop-queue.jpg)
-
-**Print prices**
-
-![Print prices](screenshots/10-shop-prices.jpg)
-
-**Shop statistics**
-
-![Shop statistics](screenshots/11-shop-statistics.jpg)
-
-**Admin: totals for every shop**
-
-![Admin: totals for every shop](screenshots/12-admin-statistics.jpg)
-
-**Phone: My Orders**
-
-![Phone: My Orders](screenshots/13-phone-my-orders.jpg)
-
-**Phone: print shop queue**
-
-![Phone: print shop queue](screenshots/14-phone-shop-queue.jpg)
+| | |
+| --- | --- |
+| **Landing page** ![Landing page](screenshots/01-landing.jpg) | **Sign in** ![Sign in](screenshots/02-login.jpg) |
+| **Create an account** ![Create an account](screenshots/03-register.jpg) | **My orders** ![My orders](screenshots/04-my-orders.jpg) |
+| **New order with price** ![New order](screenshots/05-new-order.jpg) | **Order details and token** ![Order details](screenshots/06-order-details.jpg) |
+| **Class handouts** ![Class handouts](screenshots/07-handouts.jpg) | **Notifications** ![Notifications](screenshots/08-notifications.jpg) |
+| **Shop queue** ![Shop queue](screenshots/09-shop-queue.jpg) | **Shop prices** ![Shop prices](screenshots/10-shop-prices.jpg) |
+| **Shop statistics** ![Shop statistics](screenshots/11-shop-statistics.jpg) | **Admin: all shops** ![Admin statistics](screenshots/12-admin-statistics.jpg) |

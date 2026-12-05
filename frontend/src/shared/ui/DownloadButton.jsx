@@ -14,7 +14,7 @@ export function DownloadButton({ path, filename }) {
   return (
     <div>
       <button type="button" className="button button-outline" disabled={pending}
-        onClick={() => submit((signal) => savePdf(request, path, filename, signal))}>
+        onClick={() => submit(() => savePdf(request, path, filename))}>
         {pending ? "Downloading…" : "Download PDF"}
       </button>
       <ErrorSummary error={error} />

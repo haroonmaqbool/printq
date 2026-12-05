@@ -31,7 +31,7 @@ export function LoginPage() {
       setError({ detail: "Check the highlighted fields and try again.", fields });
       return;
     }
-    submit((signal) => login({ username: username.trim(), password }, signal));
+    submit(() => login({ username: username.trim(), password }));
   }
 
   return (

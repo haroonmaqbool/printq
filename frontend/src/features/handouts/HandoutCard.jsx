@@ -27,9 +27,9 @@ export function HandoutCard({ item, onDeleted }) {
         {item.is_mine && (
           <ConfirmAction danger trigger="Delete handout" title="Delete this handout?" confirm="Delete handout"
             message="The shared PDF will be removed. Handouts with pending, printing, or ready orders cannot be deleted."
-            onConfirm={async (signal) => {
-              await request("/handouts/" + item.id + "/", { method: "DELETE", signal });
-              if (!signal.aborted) onDeleted();
+            onConfirm={async () => {
+              await request("/handouts/" + item.id + "/", { method: "DELETE" });
+              onDeleted();
             }} />
         )}
       </div>

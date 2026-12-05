@@ -31,9 +31,9 @@ export function UploadHandoutPage() {
     if (Object.keys(fields).length) return setError(new ApiError(400, "Check the highlighted fields.", fields));
     body.set("course_code", course);
     body.set("title", title);
-    submit(async (signal) => {
-      await request("/handouts/", { method: "POST", body, signal });
-      if (!signal.aborted) navigate("/handouts", { replace: true, state: { notice: "Handout uploaded." } });
+    submit(async () => {
+      await request("/handouts/", { method: "POST", body });
+      navigate("/handouts", { replace: true, state: { notice: "Handout uploaded." } });
     });
   }
   return (

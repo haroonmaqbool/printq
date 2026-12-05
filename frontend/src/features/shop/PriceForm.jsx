@@ -36,9 +36,9 @@ export function PriceForm({ prices }) {
       } else body[key] = amount;
     }
     if (Object.keys(errors).length) return setError(new ApiError(400, "Check the highlighted prices.", errors));
-    submit(async (signal) => {
-      const saved = await request("/shop/prices/", { method: "PUT", body, signal });
-      if (!signal.aborted) { setValues(saved); setNotice("Prices saved."); }
+    submit(async () => {
+      const saved = await request("/shop/prices/", { method: "PUT", body });
+      { setValues(saved); setNotice("Prices saved."); }
     });
   }
   return (

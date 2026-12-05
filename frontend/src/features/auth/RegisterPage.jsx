@@ -38,9 +38,9 @@ export function RegisterPage() {
       return;
     }
 
-    submit(async (signal) => {
+    submit(async () => {
       const body = { username: username.trim(), email: email.trim(), password, confirm_password: confirmPassword };
-      const response = await apiRequest("/auth/register/", { method: "POST", body, signal });
+      const response = await apiRequest("/auth/register/", { method: "POST", body });
       setMessage(response.message);
     });
   }

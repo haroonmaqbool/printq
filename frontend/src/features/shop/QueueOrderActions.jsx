@@ -21,9 +21,9 @@ export function QueueOrderActions({ order, onChanged }) {
   const { error, pending, submit } = useSubmission();
   const transition = transitions[order.status];
 
-  async function change(signal) {
-    const saved = await request("/shop/orders/" + order.id + "/status/", { method: "PATCH", body: { status: transition.next }, signal });
-    if (!signal.aborted) onChanged(saved);
+  async function change() {
+    const saved = await request("/shop/orders/" + order.id + "/status/", { method: "PATCH", body: { status: transition.next } });
+    onChanged(saved);
   }
 
   return (
