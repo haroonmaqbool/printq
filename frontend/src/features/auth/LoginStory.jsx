@@ -9,7 +9,6 @@ import peep3 from "../../assets/crowd/peep-04.svg";
 import peep4 from "../../assets/crowd/peep-06.svg";
 import peep5 from "../../assets/crowd/peep-08.svg";
 import peep6 from "../../assets/crowd/peep-10.svg";
-import { Icon } from "../../shared/ui/Icon.jsx";
 import "./login-story.css";
 
 const rear = [peep4, peep3, peep6, peep1];
@@ -17,9 +16,9 @@ const front = [peep6, peep2, peep5, peep4];
 
 // what the first three people in the front row are saying
 const notes = [
-  ["class", <>“Need this before my 10:00 class.”</>],
-  ["file", <><Icon name="file" /> CS-301 handout · 24 pages</>],
-  ["ready", <span>Your order is ready, token <strong>084</strong>.</span>],
+  ["class", "I need my notes before the 10:00 class."],
+  ["file", "I ordered the CS-301 handout online."],
+  ["ready", "Mine's ready at S Block, token 084."],
 ];
 
 function CrowdRow({ figures, depth, withNotes = false }) {
@@ -47,13 +46,8 @@ export function LoginStory() {
   return (
     <aside className="login-story" aria-labelledby="campus-printing">
       <div className="login-story-copy">
-        <h2 id="campus-printing">Skip the line at the print shop</h2>
-        <p>Order your prints before you reach campus and collect them between classes.</p>
-        <ul className="login-points">
-          <li>Upload a PDF or pick a class handout</li>
-          <li>See the price and get a token number</li>
-          <li>Collect it when it is ready, pay in cash</li>
-        </ul>
+        <h2 id="campus-printing">Print without the wait</h2>
+        <p>Upload your file, get a token number and collect your prints when they are ready.</p>
       </div>
       <div className="login-story-art" aria-hidden="true">
         <CrowdRow figures={rear} depth="back" />

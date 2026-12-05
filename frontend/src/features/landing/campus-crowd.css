@@ -118,15 +118,7 @@
   content: "";
 }
 
-.campus-bubble span {
-  padding: .22rem .35rem;
-  border-radius: 5px;
-  color: var(--emerald-dark);
-  background: var(--sage);
-  font: 600 .75em/1.25 var(--mono);
-}
 
-.campus-bubble[data-topic="Pickup"] span { background: var(--amber); color: var(--amber-ink); }
 
 [data-playing="true"] .campus-bubble { animation: campus-speech var(--motion-enter) ease-out both; }
 

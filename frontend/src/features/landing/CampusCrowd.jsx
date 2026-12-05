@@ -34,17 +34,18 @@ const rows = [
   },
 ];
 
+// what the students say, in the order a print job happens
 const conversations = [
-  ["Between classes", "I need this before my 10:00."],
-  ["Print options", "Can I print it double-sided?"],
-  ["Handout", "I found the CS-301 lab manual."],
-  ["Print settings", "Two copies for our group."],
-  ["Pickup", "Mine’s ready. I’ve got token 084."],
-  ["Page range", "I only need pages 12 to 18."],
-  ["On campus", "I’ll grab mine after class."],
-  ["Handout", "Did you find the tutorial sheet?"],
-  ["Print queue", "My order’s printing now."],
-  ["Pickup", "Meet me at the print counter."],
+  "I need my notes before the 10:00 class.",
+  "Just order them on PrintQ, it's faster.",
+  "Found the CS-301 lab manual in Handouts.",
+  "Two copies for our group, please.",
+  "I only need pages 12 to 18.",
+  "Got a notification, mine is printing.",
+  "Mine's ready at S Block, token 084.",
+  "I'll collect mine from Sinclair after class.",
+  "Cafe Store is closer to my next class.",
+  "Don't forget, you pay in cash at pickup.",
 ];
 
 // which people in the front row talk (their index in the row)
@@ -68,10 +69,7 @@ function CrowdLane({ lane, figures, bubbles = {} }) {
               >
                 {bubbles[index] && (
                   // the bubble is inside the person, so it walks with them
-                  <p className="campus-bubble" data-topic={bubbles[index][0]} key={bubbles[index][1]}>
-                    <span>{bubbles[index][0]}</span>
-                    {bubbles[index][1]}
-                  </p>
+                  <p className="campus-bubble" key={bubbles[index]}>{bubbles[index]}</p>
                 )}
                 <img src={portraits[portrait]} alt="" width="240" height="324" draggable={false} />
               </span>

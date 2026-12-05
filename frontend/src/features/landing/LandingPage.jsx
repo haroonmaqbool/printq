@@ -45,8 +45,8 @@ export function LandingPage() {
               <Link className="button button-primary" to={destination}>{action} <Icon name="arrow" /></Link>
             </div>
             <p className="hero-credits">
-              Built by <a href="https://github.com/mbscodes">Muhammad Bin Saleem</a>
-              {" and "}<a href="https://github.com/haroonmaqbool">Haroon Maqbool</a>.
+              Built by <a href="https://github.com/haroonmaqbool">Haroon Maqbool</a>
+              {" and "}<a href="https://github.com/mbscodes">Muhammad Bin Saleem</a>.
             </p>
           </div>
           <CampusCrowd />
