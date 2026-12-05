@@ -4,7 +4,6 @@ from django.db.models.functions import Replace
 
 
 SHOP_RENAMES = [
-    ("sinclair", "Sinclair", "E Block"),
     ("cafe_store", "Cafe Store", "Cafe Shop"),
 ]
 
@@ -36,7 +35,7 @@ class Migration(migrations.Migration):
             model_name="order",
             name="pickup_shop",
             field=models.CharField(
-                choices=[("sinclair", "E Block"), ("s_block", "S Block"), ("cafe_store", "Cafe Shop")],
+                choices=[("sinclair", "Sinclair"), ("s_block", "S Block"), ("cafe_store", "Cafe Shop")],
                 default="s_block",
                 max_length=20,
             ),

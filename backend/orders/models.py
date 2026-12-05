@@ -31,7 +31,7 @@ class Order(models.Model):
     ]
     # the print shops on the FCCU campus, the student picks where to collect
     SHOP_CHOICES = [
-        ("sinclair", "E Block"),  # Keep the stored code for existing orders and accounts.
+        ("sinclair", "Sinclair"),
         ("s_block", "S Block"),
         ("cafe_store", "Cafe Shop"),
     ]

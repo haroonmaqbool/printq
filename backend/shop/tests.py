@@ -56,7 +56,7 @@ class ShopLoginTests(APITestCase):
         admin = User.objects.create_user("admin", is_staff=True, is_superuser=True)
         self.client.force_authenticate(admin)
         totals = {row["shop"]: row["orders"] for row in self.client.get("/api/shop/totals/").data}
-        self.assertEqual(totals["E Block"], 1)
+        self.assertEqual(totals["Sinclair"], 1)
         self.assertEqual(totals["S Block"], 0)
 
 
@@ -91,7 +91,7 @@ class PickupRoutingTests(APITestCase):
         self.assertEqual(self.client.get("/api/shop/locations/").status_code, 401)
         self.client.force_authenticate(self.student)
         self.assertEqual(self.client.get("/api/shop/locations/").json(), [
-            {"code": "sinclair", "name": "E Block"},
+            {"code": "sinclair", "name": "Sinclair"},
             {"code": "s_block", "name": "S Block"},
             {"code": "cafe_store", "name": "Cafe Shop"},
         ])

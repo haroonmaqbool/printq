@@ -2,7 +2,7 @@
 
 Order your prints online and skip the queue at the FCCU print shops.
 
-Upload a PDF or pick a class handout, choose your print settings, and select E Block, S Block, or Cafe Shop for pickup. You'll see the price and get a pickup token. The selected shop prints your order and sends an alert when it's ready.
+Upload a PDF or pick a class handout, choose your print settings, and select Sinclair, S Block, or Cafe Shop for pickup. You'll see the price and get a pickup token. The selected shop prints your order and sends an alert when it's ready.
 
 **Live site:** https://printq-fccu.netlify.app
 
@@ -46,7 +46,7 @@ Then open http://localhost:5173.
 | Role | Username | Password |
 | --- | --- | --- |
 | Student | `271047778` or `271048371` | `student` |
-| E Block shopkeeper | `sinclair` | `admin` |
+| Sinclair shopkeeper | `sinclair` | `admin` |
 | S Block shopkeeper | `sblock` | `admin` |
 | Cafe Shop shopkeeper | `cafestore` | `admin` |
 | Admin | `admin` | `admin` |
@@ -57,5 +57,5 @@ Then open http://localhost:5173.
 | --- | --- |
 | ![Landing page](screenshots/01-landing.jpg) | ![New order with a pickup shop selected](screenshots/05-new-order.jpg) |
 | ![My orders](screenshots/04-my-orders.jpg) | ![Order details](screenshots/06-order-details.jpg) |
-| ![E Block queue](screenshots/09-shop-queue.jpg)<br>E Block queue | ![S Block queue](screenshots/10-s-block-queue.jpg)<br>S Block queue |
+| ![Sinclair queue](screenshots/09-shop-queue.jpg)<br>Sinclair queue | ![S Block queue](screenshots/10-s-block-queue.jpg)<br>S Block queue |
 | ![Cafe Shop queue](screenshots/11-cafe-shop-queue.jpg)<br>Cafe Shop queue | ![Admin statistics](screenshots/12-admin-statistics.jpg)<br>Admin statistics |
