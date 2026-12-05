@@ -25,7 +25,7 @@ export function LoginPage() {
     event.preventDefault();
     if (pending) return;
     const fields = {};
-    if (!username.trim()) fields.username = "Enter your username.";
+    if (!username.trim()) fields.username = "Enter your roll number.";
     if (!password.trim()) fields.password = "Enter your password.";
     if (Object.keys(fields).length) {
       setError({ detail: "Check the highlighted fields and try again.", fields });
@@ -35,11 +35,11 @@ export function LoginPage() {
   }
 
   return (
-    <AccountLayout title="Sign in" description="Use the username you registered with." aside={<LoginStory />}>
+    <AccountLayout title="Sign in" description="Students use their roll number. Print shops use their shop login." aside={<LoginStory />}>
       <form className="account-form" onSubmit={signIn} noValidate aria-busy={pending}>
         <ErrorSummary error={error} />
         {error?.status === 403 && <Link className="account-link" to="/resend-verification">Resend verification email</Link>}
-        <FormField label="Username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+        <FormField label="Roll number" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
           required value={username} onChange={(event) => setUsername(event.target.value)}
           error={fieldError(error, "username")} />
         <PasswordField name="password" autoComplete="current-password" required value={password}

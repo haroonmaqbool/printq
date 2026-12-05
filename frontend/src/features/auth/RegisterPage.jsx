@@ -29,7 +29,7 @@ export function RegisterPage() {
 
     // check the form before sending it to Django
     const fields = {};
-    if (!username.trim()) fields.username = "Enter a username.";
+    if (!/^\d{9}$/.test(username.trim())) fields.username = "Enter your 9 digit roll number.";
     if (!email.includes("@")) fields.email = "Enter a valid email address.";
     if (password.length < 8) fields.password = "Use at least 8 characters.";
     if (password !== confirmPassword) fields.confirm_password = "Passwords do not match.";
@@ -62,7 +62,7 @@ export function RegisterPage() {
     <AccountLayout title="Create an account" description="For FCCU students." aside={<LoginStory />}>
       <form className="account-form" onSubmit={register} noValidate aria-busy={pending}>
         <ErrorSummary error={error} />
-        <FormField label="Username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+        <FormField label="Roll number" name="username" autoComplete="username" inputMode="numeric" maxLength={9} placeholder="e.g. 271012345"
           required value={username} onChange={(event) => setUsername(event.target.value)}
           error={fieldError(error, "username")} />
         <FormField label="Email address" type="email" name="email" autoComplete="email" required
