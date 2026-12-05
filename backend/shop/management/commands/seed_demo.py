@@ -19,32 +19,55 @@ from orders.models import Order
 from orders.pricing import calculate_price
 from shop.models import PriceSetting
 
-# username, first name, last name
+# roll number (used as the username), first name, last name
 STUDENTS = [
-    ("ali", "Ali", "Raza"),
-    ("sara", "Sara", "Khan"),
-    ("ahmed", "Ahmed", "Sheikh"),
-    ("ayesha", "Ayesha", "Malik"),
-    ("hamza", "Hamza", "Qureshi"),
-    ("fatima", "Fatima", "Butt"),
-    ("bilal", "Bilal", "Chaudhry"),
-    ("zainab", "Zainab", "Iqbal"),
-    ("usman", "Usman", "Tariq"),
-    ("maryam", "Maryam", "Javed"),
-    ("hassan", "Hassan", "Mirza"),
-    ("hira", "Hira", "Aslam"),
+    ("25-10421", "Ali", "Raza"),
+    ("25-10388", "Sara", "Khan"),
+    ("24-11032", "Ahmed", "Sheikh"),
+    ("25-10517", "Ayesha", "Malik"),
+    ("23-12204", "Hamza", "Qureshi"),
+    ("24-11290", "Fatima", "Butt"),
+    ("23-12077", "Bilal", "Chaudhry"),
+    ("25-10609", "Zainab", "Iqbal"),
+    ("24-11145", "Usman", "Tariq"),
+    ("22-13018", "Maryam", "Javed"),
+    ("23-12351", "Hassan", "Mirza"),
+    ("25-10733", "Hira", "Aslam"),
 ]
 
-# uploader, course code, title, pages
+# uploader roll number, course code, title, pages
 HANDOUTS = [
-    ("ali", "CS-301", "Database Systems Lab Manual", 24),
-    ("sara", "MATH-201", "Calculus II Lecture Notes", 36),
-    ("ayesha", "ENGL-101", "Academic Writing Course Reader", 48),
-    ("hamza", "PHYS-101", "Physics Lab Worksheets", 16),
-    ("fatima", "ECON-102", "Microeconomics Past Papers", 20),
-    ("bilal", "STAT-201", "Probability Formula Sheet", 2),
-    ("zainab", "BIOL-101", "Cell Biology Lecture Slides", 30),
-    ("usman", "CS-211", "Data Structures Practice Problems", 12),
+    ("25-10421", "CS-301", "Database Systems Lab Manual", 24),
+    ("25-10388", "MATH-201", "Calculus II Lecture Notes", 36),
+    ("25-10517", "ENGL-101", "Academic Writing Course Reader", 48),
+    ("23-12204", "PHYS-101", "Physics Lab Worksheets", 16),
+    ("24-11290", "ECON-102", "Microeconomics Past Papers", 20),
+    ("23-12077", "STAT-201", "Probability Formula Sheet", 2),
+    ("25-10609", "BIOL-101", "Cell Biology Lecture Slides", 30),
+    ("24-11145", "CS-211", "Data Structures Practice Problems", 12),
+]
+
+# department and teacher printed on the cover of each handout
+DEPARTMENTS = {
+    "CS": ("Department of Computer Science", "Dr. Kamran Saeed"),
+    "MATH": ("Department of Mathematics", "Dr. Nadia Hussain"),
+    "ENGL": ("Department of English", "Ms. Rabia Anwar"),
+    "PHYS": ("Department of Physics", "Dr. Imran Ashraf"),
+    "ECON": ("Department of Economics", "Mr. Faisal Rehman"),
+    "STAT": ("Department of Statistics", "Dr. Sana Akhtar"),
+    "BIOL": ("Department of Biology", "Dr. Ahsan Farooq"),
+}
+
+# sample text for the inside pages, so the files look like real notes
+BODY_TEXT = [
+    "This section covers the main ideas from this week's lectures.",
+    "Read it before the class and bring your questions to the tutorial.",
+    "Each topic starts with a short definition and a worked example.",
+    "Try the practice questions at the end without looking at the answers.",
+    "Key terms are listed at the start, make sure you can explain each one.",
+    "The examples here are similar to the ones in the quizzes and midterm.",
+    "If something is unclear, see the teacher during office hours.",
+    "Show all working in your answers, marks are given for each step.",
 ]
 
 # files students upload themselves: name, pages
@@ -65,13 +88,28 @@ OWN_FILES = [
 ORDERS_PER_DAY = [9, 14, 11, 16, 12, 8]
 
 
-def make_pdf(title, pages):
-    # A very small PDF written by hand. Every page shows the title and its page number,
+def page_text(cover, title, n, pages):
+    # the lines written on one page: page 1 is the cover, the others have a heading and some text
+    if n == 1:
+        return [(20, line) if i == 0 else (12, line) for i, line in enumerate([title] + cover)]
+    lines = [(16, f"{n - 1}. Section {n - 1}"), (12, "")]
+    for i in range(6):
+        lines.append((11, BODY_TEXT[(n + i) % len(BODY_TEXT)]))
+    lines += [(11, ""), (10, f"{title}  -  page {n} of {pages}")]
+    return lines
+
+
+def make_pdf(title, pages, cover):
+    # A very small PDF written by hand: a cover page and then simple text pages,
     # so the shop sees something real when it downloads a file.
     objects = ["<< /Type /Catalog /Pages 2 0 R >>", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
     kids = []
     for n in range(1, pages + 1):
-        text = f"BT /F1 22 Tf 60 760 Td ({title}) Tj /F1 12 Tf 0 -30 Td (Page {n} of {pages}) Tj ET"
+        text = "BT 60 760 Td"
+        for size, line in page_text(cover, title, n, pages):
+            line = line.replace("(", "[").replace(")", "]")  # brackets would break the PDF text
+            text += f" /F1 {size} Tf ({line}) Tj 0 -{size + 10} Td"
+        text += " ET"
         objects.append(f"<< /Length {len(text)} >>\nstream\n{text}\nendstream")
         content = len(objects)
         objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents {content} 0 R "
@@ -140,12 +178,15 @@ def new_order(student, created, token, handouts, handout=None):
         double_sided=double_sided,
         binding=binding,
         need_by=to_half_hour(created + timedelta(hours=random.choice([2, 3, 4, 6, 20, 24]))),
+        pickup_shop=random.choice(["s_block", "s_block", "sinclair", "cafe_store"]),  # S Block is the busiest
         price=calculate_price(pages, copies, color, binding),
         token=token,
     )
     if own_file:
         title = own_file.replace("_", " ").title()
-        order.file.save(f"{student.username}_{own_file}.pdf", ContentFile(make_pdf(title, pages)), save=False)
+        cover = [f"Submitted by: {student.get_full_name()}, roll no. {student.username}",
+                 "Forman Christian College", created.strftime("%d %B %Y")]
+        order.file.save(f"{student.username}_{own_file}.pdf", ContentFile(make_pdf(title, pages, cover)), save=False)
     order.save()
     # auto_now_add ignores the date we pass, so we set it with update()
     Order.objects.filter(pk=order.pk).update(created_at=created, updated_at=created)
@@ -174,7 +215,7 @@ class Command(BaseCommand):
                                  is_staff=True, is_superuser=True)
         students = {}
         for username, first, last in STUDENTS:
-            students[username] = User.objects.create_user(username, f"{username}@student.test", "student123",
+            students[username] = User.objects.create_user(username, f"{username}@formanite.test", "student123",
                                                           first_name=first, last_name=last)
         student_list = list(students.values())
 
@@ -184,8 +225,11 @@ class Command(BaseCommand):
         handouts = []
         for uploader, code, title, pages in HANDOUTS:
             handout = Handout(uploaded_by=students[uploader], course_code=code, title=title, total_pages=pages)
+            department, teacher = DEPARTMENTS[code.split("-")[0]]
+            cover = ["Forman Christian College", department,
+                     f"Instructor: {teacher}", "Fall 2026"]
             handout.file.save(f"{code.lower()}_{title.lower().replace(' ', '_')}.pdf",
-                              ContentFile(make_pdf(f"{code} {title}", pages)))
+                              ContentFile(make_pdf(f"{code} {title}", pages, cover)))
             Handout.objects.filter(pk=handout.pk).update(created_at=now - timedelta(days=random.randint(7, 14)))
             handouts.append(handout)
 
@@ -233,12 +277,12 @@ class Command(BaseCommand):
             notify(student, f"{order} is being printed.", order)
             if status in ["ready", "collected"]:
                 changes["ready_at"] = min(started + timedelta(minutes=printing_minutes(order)), now)
-                notify(student, f"{order} is ready for pickup.", order)
+                notify(student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
             if status == "collected":
                 changes["is_paid"] = True
             Order.objects.filter(pk=order.pk).update(**changes)
 
         self.stdout.write(self.style.SUCCESS("Demo data created."))
         self.stdout.write("Shop:     shop / shop12345  (admin at /admin/)")
-        self.stdout.write("Students: ali, sara, ahmed and 9 more / student123")
+        self.stdout.write("Students: 25-10421, 25-10388, 24-11032 and 9 more / student123")
         self.stdout.write(f"{len(handouts)} handouts, {past_orders} past orders, {len(statuses)} orders today")

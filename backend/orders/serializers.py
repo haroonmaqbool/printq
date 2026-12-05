@@ -20,6 +20,7 @@ class OrderSerializer(serializers.ModelSerializer):
     file_name = serializers.CharField(source="file.name", read_only=True)
     handout_title = serializers.CharField(source="handout.title", default=None, read_only=True)
     handout_course = serializers.CharField(source="handout.course_code", default=None, read_only=True)
+    pickup_shop_name = serializers.CharField(source="get_pickup_shop_display", read_only=True)
     estimated_ready_at = serializers.SerializerMethodField()
 
     class Meta:
@@ -27,7 +28,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = [
             "id", "student", "file", "file_name", "handout", "handout_title", "handout_course",
             "total_pages", "page_from", "page_to", "copies", "color", "double_sided", "binding",
-            "need_by", "price", "token", "status", "is_paid",
+            "need_by", "pickup_shop", "pickup_shop_name", "price", "token", "status", "is_paid",
             "printing_started_at", "ready_at", "estimated_ready_at", "created_at", "updated_at",
         ]
         read_only_fields = [
