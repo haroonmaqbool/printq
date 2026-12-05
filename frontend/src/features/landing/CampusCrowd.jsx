@@ -1,7 +1,7 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// People with chat bubbles on the home page (just decoration).
+// People walking with chat bubbles on the home page (just decoration).
 
 import { useEffect, useRef, useState } from "react";
 import "./campus-crowd.css";
@@ -34,20 +34,24 @@ const rows = [
   },
 ];
 
+// what the students say, in the order a print job happens
 const conversations = [
-  ["Between classes", "I need this before my 10:00."],
-  ["Print options", "Can I print it double-sided?"],
-  ["Handout", "I found the CS-301 lab manual."],
-  ["Print settings", "Two copies for our group."],
-  ["Pickup", "Mine’s ready. I’ve got token 084."],
-  ["Page range", "I only need pages 12 to 18."],
-  ["On campus", "I’ll grab mine after class."],
-  ["Handout", "Did you find the tutorial sheet?"],
-  ["Print queue", "My order’s printing now."],
-  ["Pickup", "Meet me at the print counter."],
+  "I need my notes before the 10:00 class.",
+  "Just order them on PrintQ, it's faster.",
+  "Found the CS-301 lab manual in Handouts.",
+  "Two copies for our group, please.",
+  "I only need pages 12 to 18.",
+  "Got a notification, mine is printing.",
+  "Mine's ready at S Block, token 084.",
+  "I'll collect mine from Sinclair after class.",
+  "Cafe Store is closer to my next class.",
+  "Don't forget, you pay in cash at pickup.",
 ];
 
-function CrowdLane({ lane, figures }) {
+// which people in the front row talk (their index in the row)
+const speakerIndexes = [1, 5, 9];
+
+function CrowdLane({ lane, figures, bubbles = {} }) {
   return (
     <div className={`campus-crowd-lane campus-crowd-lane--${lane}`}>
       <div className="campus-crowd-track">
@@ -63,6 +67,10 @@ function CrowdLane({ lane, figures }) {
                   "--step-delay": `-${index * 70}ms`,
                 }}
               >
+                {bubbles[index] && (
+                  // the bubble is inside the person, so it walks with them
+                  <p className="campus-bubble" key={bubbles[index]}>{bubbles[index]}</p>
+                )}
                 <img src={portraits[portrait]} alt="" width="240" height="324" draggable={false} />
               </span>
             ))}
@@ -79,6 +87,12 @@ export function CampusCrowd() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [line, setLine] = useState(0);
   const playing = visible && !reducedMotion;
+
+  // every few seconds the three speakers say the next lines
+  const bubbles = {};
+  speakerIndexes.forEach((figure, n) => {
+    bubbles[figure] = conversations[(line + n * 3) % conversations.length];
+  });
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -106,18 +120,9 @@ export function CampusCrowd() {
   return (
     <div className="campus-scene" ref={sceneRef} data-playing={playing}>
       <div className="campus-crowd" aria-hidden="true">
-        {rows.map((row) => <CrowdLane key={row.lane} {...row} />)}
-      </div>
-      <div className="page-width campus-dialogue" aria-hidden="true">
-        {[0, 3, 6].map((offset) => {
-          const [topic, message] = conversations[(line + offset) % conversations.length];
-          return (
-            <p className="campus-bubble" data-topic={topic} key={message}>
-              <span>{topic}</span>
-              {message}
-            </p>
-          );
-        })}
+        {rows.map((row) => (
+          <CrowdLane key={row.lane} {...row} bubbles={row.lane === "front" ? bubbles : undefined} />
+        ))}
       </div>
     </div>
   );

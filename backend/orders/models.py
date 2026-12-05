@@ -12,6 +12,12 @@ class Order(models.Model):
         ("ready", "Ready"),
         ("collected", "Collected"),
     ]
+    # the print shops on the FCCU campus, the student picks where to collect
+    SHOP_CHOICES = [
+        ("s_block", "S Block"),
+        ("sinclair", "Sinclair"),
+        ("cafe_store", "Cafe Store"),
+    ]
     BINDING_CHOICES = [
         ("none", "No binding"),
         ("staple", "Staple"),
@@ -34,6 +40,7 @@ class Order(models.Model):
     double_sided = models.BooleanField(default=False)
     binding = models.CharField(max_length=10, choices=BINDING_CHOICES, default="none")
     need_by = models.DateTimeField()
+    pickup_shop = models.CharField(max_length=20, choices=SHOP_CHOICES, default="s_block")
 
     price = models.DecimalField(max_digits=12, decimal_places=2)  # always calculated on the server
     token = models.PositiveIntegerField()  # restarts from 1 every day

@@ -19,7 +19,7 @@ import { ResourceState } from "../../shared/ui/ResourceState.jsx";
 import "./order-form.css";
 
 const maxQuotePage = 5000;
-const defaults = { page_from: "1", page_to: "", copies: "1", color: false, double_sided: false, binding: "none", need_by: "" };
+const defaults = { page_from: "1", page_to: "", copies: "1", color: false, double_sided: false, binding: "none", need_by: "", pickup_shop: "s_block" };
 
 function integerIn(value, min, max) {
   return /^[0-9]+$/.test(String(value)) && Number(value) >= min && Number(value) <= max;
@@ -35,6 +35,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
   const [values, setValues] = useState(() => order ? {
     page_from: order.page_from, page_to: order.page_to, copies: order.copies, color: order.color,
     double_sided: order.double_sided, binding: order.binding, need_by: campusInput(order.need_by),
+    pickup_shop: order.pickup_shop,
   } : defaults);
   const handouts = useResource(!order && source === "handout" ? "/handouts/" : null);
   const handout = handouts.data?.find((item) => String(item.id) === handoutId);
@@ -68,7 +69,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
     if (Object.keys(fields).length) return setError(new ApiError(400, "Check the highlighted fields.", fields));
     if (!price || quote.error) return setError(new ApiError(400, "Wait for the price estimate or retry the quote."));
     submit(async (signal) => {
-      let body = { ...options, double_sided: values.double_sided, need_by: needBy };
+      let body = { ...options, double_sided: values.double_sided, need_by: needBy, pickup_shop: values.pickup_shop };
       if (!order && source === "pdf") {
         const multipart = new FormData();
         multipart.append("file", file);
@@ -139,6 +140,11 @@ export function PrintOrderForm({ order, preselected = "" }) {
           <label className="workspace-field">Binding
             <select value={values.binding} onChange={(event) => update("binding", event.target.value)}>
               <option value="none">No binding</option><option value="staple">Staple</option><option value="spiral">Spiral</option>
+            </select>
+          </label>
+          <label className="workspace-field">Pickup shop
+            <select value={values.pickup_shop} onChange={(event) => update("pickup_shop", event.target.value)}>
+              <option value="s_block">S Block</option><option value="sinclair">Sinclair</option><option value="cafe_store">Cafe Store</option>
             </select>
           </label>
           <FormField label="Needed by (campus time)" name="need_by" type="datetime-local" required defaultValue={values.need_by}

@@ -1,7 +1,7 @@
 // PrintQ - CSCS342 Web Application Development
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
-// Bell in the navbar with the unread count.
+// Bell in the navbar with the unread count, and a small alert when a new notification comes in.
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,24 +10,39 @@ import "./notifications.css";
 
 export function NotificationBell({ resource }) {
   const unread = resource.data?.length ?? 0;
-  const previous = useRef(null);
-  const [announcement, setAnnouncement] = useState("");
+  const seenIds = useRef(null); // ids we have already seen, null before the first load
+  const [alert, setAlert] = useState("");
+
+  // the list reloads every 5 seconds; if it has an id we have not seen, show that message
   useEffect(() => {
-    if (!resource.data || resource.error) return;
-    const ids = new Set(resource.data.map((item) => item.id));
-    if (previous.current) {
-      const added = [...ids].filter((id) => !previous.current.has(id)).length;
-      if (added) setAnnouncement(added + (added === 1 ? " new notification. " : " new notifications. ") + unread + " unread.");
+    if (!resource.data) return;
+    if (seenIds.current) {
+      const newOne = resource.data.find((item) => !seenIds.current.includes(item.id));
+      if (newOne) setAlert(newOne.message);
     }
-    previous.current = ids;
-  }, [resource.data, resource.error, unread]);
+    seenIds.current = resource.data.map((item) => item.id);
+  }, [resource.data]);
+
+  // hide the alert after 5 seconds
+  useEffect(() => {
+    if (!alert) return;
+    const timer = setTimeout(() => setAlert(""), 5000);
+    return () => clearTimeout(timer);
+  }, [alert]);
+
   return (
     <>
-      <Link to="/notifications" className="workspace-bell" aria-label={"Notifications" + (unread ? ", " + unread + " unread" : "")}>
+      <Link to="/notifications" className="workspace-bell" aria-label={"Notifications, " + unread + " unread"}>
         <Icon name="bell" />
-        {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && <span aria-hidden="true">{unread}</span>}
       </Link>
-      <span className="visually-hidden" role="status">{announcement}</span>
+      {alert && (
+        <div className="notification-alert" role="status">
+          <Icon name="bell" />
+          <p>{alert}</p>
+          <button type="button" onClick={() => setAlert("")} aria-label="Close">×</button>
+        </div>
+      )}
     </>
   );
 }

@@ -10,7 +10,25 @@
   position: absolute; top: 1px; right: 0; background: var(--amber); color: var(--amber-ink);
   min-width: 1.05rem; padding: .12rem .18rem; border-radius: 6px; font: 700 .67rem var(--sans); text-align: center;
 }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notification-alert {
+  position: fixed;
+  z-index: 10;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--emerald);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+.notification-alert svg { color: var(--emerald); font-size: 1.2rem; }
+.notification-alert p { flex: 1; line-height: 1.4; }
+.notification-alert button { border: 0; background: none; color: var(--muted); font-size: 1.3rem; }
 .notification-list { list-style: none; margin: 0; padding: 0; }
 .notification-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .75rem; }
 .notification-item p { margin-block: .4rem .7rem; }

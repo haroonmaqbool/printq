@@ -11,43 +11,27 @@ import { AccountLayout } from "./AccountLayout.jsx";
 
 export function VerifyEmailPage() {
   const { uid, token } = useParams();
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(null);
 
+  // runs once when the page opens
   useEffect(() => {
-    const controller = new AbortController();
-    const path = `/auth/verify/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`;
-    apiRequest(path, { signal: controller.signal })
-      .then((response) => {
-        if (!controller.signal.aborted) setResult({ message: response.message });
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setResult({ error });
-      });
-    return () => controller.abort();
-  }, [uid, token, attempt]);
-
-  function retry() {
-    setResult(null);
-    setAttempt((count) => count + 1);
-  }
+    apiRequest(`/auth/verify/${uid}/${token}/`)
+      .then((response) => setMessage(response.message))
+      .catch((failure) => setError(failure));
+  }, [uid, token]);
 
   return (
     <AccountLayout title="Verify your email">
       <div className="account-result">
-        <ErrorSummary error={result?.error} />
-        {!result && <p role="status">Checking your verification link…</p>}
-        {result?.message && <p role="status">{result.message}</p>}
+        {!message && !error && <p role="status">Checking your link…</p>}
+        {message && <p role="status">{message}</p>}
+        <ErrorSummary error={error} />
       </div>
-      {result && (
-        <div className="account-actions">
-          <Link className="button button-primary" to="/login">Go to sign in</Link>
-          {result.error?.status === 400 && <Link className="account-link" to="/resend-verification">Resend verification email</Link>}
-          {result.error && result.error.status !== 400 && (
-            <button type="button" className="button button-outline" onClick={retry}>Try again</button>
-          )}
-        </div>
-      )}
+      <div className="account-actions">
+        <Link className="button button-primary" to="/login">Go to sign in</Link>
+        {error && <Link className="account-link" to="/resend-verification">Resend verification email</Link>}
+      </div>
     </AccountLayout>
   );
 }

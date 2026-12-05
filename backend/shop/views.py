@@ -63,7 +63,7 @@ def change_status(request, pk):
         message = f"{order} is being printed."
     elif new_status == "ready":
         changes["ready_at"] = now
-        message = f"{order} is ready for pickup."
+        message = f"{order} is ready for pickup at {order.get_pickup_shop_display()}."
     elif new_status == "collected":
         changes["is_paid"] = True
 

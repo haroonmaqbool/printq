@@ -34,6 +34,7 @@ export function OrderDetailsPage() {
               <div><dt>Copies</dt><dd>{order.copies}</dd></div>
               <div><dt>Colour</dt><dd>{order.color ? "Colour" : "Black and white"}</dd></div>
               <div><dt>Sides</dt><dd>{order.double_sided ? "Double-sided" : "Single-sided"}</dd></div>
+              <div><dt>Pickup shop</dt><dd>{order.pickup_shop_name}</dd></div>
               <div><dt>Binding</dt><dd>{order.binding === "none" ? "No binding" : order.binding}</dd></div>
               <div><dt>Needed by</dt><dd>{campusTime(order.need_by)}</dd></div>
             </dl>

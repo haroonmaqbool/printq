@@ -33,7 +33,7 @@ export function QueueTable({ orders, onChanged }) {
               </td>
               <td role="cell">
                 <span className="shop-cell-label" aria-hidden="true">Status</span><OrderStatus status={order.status} />
-                <span className="shop-cell-secondary">Token <b className="workspace-code">{tokenLabel(order.token)}</b></span>
+                <span className="shop-cell-secondary">Token <b className="workspace-code">{tokenLabel(order.token)}</b> · {order.pickup_shop_name}</span>
                 <span className="shop-cell-secondary">{money(order.price)} · {order.is_paid ? "Paid" : "Cash at pickup"}</span>
               </td>
               <td role="cell"><span className="shop-cell-label" aria-hidden="true">Actions</span><QueueOrderActions order={order} onChanged={onChanged} /></td>

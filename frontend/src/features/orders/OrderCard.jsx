@@ -17,7 +17,7 @@ export function OrderCard({ order }) {
         <span className="workspace-file-icon"><Icon name={order.status === "ready" ? "pickup" : "file"} /></span>
         <div>
           <h3><Link to={"/orders/" + order.id}>{orderTitle(order)}</Link></h3>
-          <p>{order.handout_course ? order.handout_course + " · " : ""}Order #{order.id} · {campusDate(order.created_at)}</p>
+          <p>{order.handout_course ? order.handout_course + " · " : ""}Order #{order.id} · {campusDate(order.created_at)} · {order.pickup_shop_name}</p>
           <p>{timing(order)}</p>
         </div>
       </div>

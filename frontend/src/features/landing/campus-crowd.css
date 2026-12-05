@@ -6,13 +6,17 @@
 .campus-scene {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   height: clamp(16rem, 26vw, 23rem);
   margin-top: clamp(1.1rem, 3vw, 2.7rem);
   overflow: hidden;
   background: linear-gradient(180deg, #fbfcf8 0%, var(--sage) 72%, #dce9dc 100%);
 }
 
-.campus-crowd,
+/* the people stand in a box at the bottom, the bubbles sit right above it */
+.campus-crowd { position: relative; flex: none; height: clamp(10rem, 17.5vw, 16.5rem); pointer-events: none; }
 .campus-crowd-lane { position: absolute; inset: 0; pointer-events: none; }
 
 .campus-crowd-lane { width: max(100%, 42rem); }
@@ -76,26 +80,18 @@
   50% { transform: translateY(-3px); }
 }
 
-.campus-dialogue {
+/* sits on top of the person's head and moves with them */
+.campus-bubble {
   position: absolute;
   z-index: 1;
-  inset: 26% 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: .75rem;
-  padding-inline: clamp(0rem, 2vw, 1.75rem);
-  pointer-events: none;
-}
-
-.campus-bubble {
-  position: relative;
+  bottom: calc(100% + .4rem);
+  left: 30%;
+  width: max-content;
+  max-width: 15rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .25rem .5rem;
-  justify-self: start;
-  max-width: 100%;
   padding: .45rem .65rem;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -108,8 +104,6 @@
   text-align: left;
 }
 
-.campus-bubble:nth-child(2) { justify-self: center; margin-top: 2.15rem; --bubble-delay: 70ms; }
-.campus-bubble:nth-child(3) { justify-self: end; margin-top: .6rem; --bubble-delay: 140ms; }
 
 .campus-bubble::after {
   position: absolute;
@@ -124,33 +118,16 @@
   content: "";
 }
 
-.campus-bubble span {
-  padding: .22rem .35rem;
-  border-radius: 5px;
-  color: var(--emerald-dark);
-  background: var(--sage);
-  font: 600 .75em/1.25 var(--mono);
-}
 
-.campus-bubble[data-topic="Pickup"] span { background: var(--amber); color: var(--amber-ink); }
 
-[data-playing="true"] .campus-bubble { animation: campus-speech var(--motion-enter) ease-out var(--bubble-delay, 0ms) both; }
+[data-playing="true"] .campus-bubble { animation: campus-speech var(--motion-enter) ease-out both; }
 
 @keyframes campus-speech {
   from { opacity: 0; translate: 0 5px; }
 }
 
 @media (max-width: 640px) {
-  .campus-dialogue {
-    inset-block-start: max(1rem, 18%);
-    display: flex;
-    flex-direction: column;
-    gap: .45rem;
-    padding-inline: 0;
-  }
-
-  .campus-bubble:nth-child(2) { align-self: flex-end; margin-top: 0; }
-  .campus-bubble:nth-child(3) { display: none; }
+  .campus-bubble { max-width: 10rem; font-size: .72rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
