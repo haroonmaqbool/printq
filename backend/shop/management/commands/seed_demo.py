@@ -219,7 +219,7 @@ class Command(BaseCommand):
         User.objects.create_user("admin", "admin@printq.test", "admin12345", is_staff=True, is_superuser=True)
         students = {}
         for username, first, last in STUDENTS:
-            students[username] = User.objects.create_user(username, f"{username}@formanite.test", "student123",
+            students[username] = User.objects.create_user(username, f"{username}@formanite.fccollege.edu.pk", "student123",
                                                           first_name=first, last_name=last)
         student_list = list(students.values())
 
