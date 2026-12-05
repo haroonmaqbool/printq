@@ -11,12 +11,13 @@ from rest_framework import serializers
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(write_only=True, max_length=150)
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ["username", "email", "password", "confirm_password"]
+        fields = ["full_name", "username", "email", "password", "confirm_password"]
         extra_kwargs = {
             "email": {"required": True, "allow_blank": False},
             "username": {"validators": []},  # validate_username below gives a clearer message
@@ -29,6 +30,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         if User.objects.filter(username=value).exists():
             raise serializers.ValidationError("An account with this roll number already exists.")
         return value
+
+    def validate_full_name(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Enter your full name.")
+        return value.strip()
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
@@ -48,8 +54,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop("confirm_password")
+        # "Ali Raza Khan" is saved as first name "Ali" and last name "Raza Khan"
+        first_name, _, last_name = validated_data.pop("full_name").partition(" ")
         # the account stays inactive until the email link is clicked
-        return User.objects.create_user(**validated_data, is_active=False)
+        return User.objects.create_user(**validated_data, first_name=first_name, last_name=last_name, is_active=False)
 
 
 class LoginSerializer(serializers.Serializer):

@@ -19,6 +19,7 @@ class OrderSerializer(serializers.ModelSerializer):
     copies = serializers.IntegerField(min_value=1, max_value=50, default=1)
 
     student = serializers.CharField(source="student.username", read_only=True)
+    student_name = serializers.CharField(source="student.get_full_name", read_only=True)
     file_name = serializers.CharField(source="file.name", read_only=True)
     handout_title = serializers.CharField(source="handout.title", default=None, read_only=True)
     handout_course = serializers.CharField(source="handout.course_code", default=None, read_only=True)
@@ -28,7 +29,7 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            "id", "student", "file", "file_name", "handout", "handout_title", "handout_course",
+            "id", "student", "student_name", "file", "file_name", "handout", "handout_title", "handout_course",
             "total_pages", "page_from", "page_to", "copies", "color", "double_sided", "binding",
             "need_by", "pickup_shop", "pickup_shop_name", "price", "token", "status", "is_paid",
             "printing_started_at", "ready_at", "estimated_ready_at", "created_at", "updated_at",
