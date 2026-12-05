@@ -57,6 +57,9 @@ class OrderSerializer(serializers.ModelSerializer):
         file = data.get("file")
         handout = data.get("handout")
 
+        if self.instance is None and "pickup_shop" not in data:
+            raise serializers.ValidationError({"pickup_shop": "Choose a pickup shop."})
+
         if self.instance:
             # when editing, the file or handout stays the same
             if "file" in data or "handout" in data:
@@ -87,11 +90,11 @@ class OrderSerializer(serializers.ModelSerializer):
         return super().create(data)
 
     def update(self, instance, validated_data):
-        updated = Order.objects.filter(pk=instance.pk, status="pending").update(
+        updated = Order.objects.filter(pk=instance.pk, status="pending", pickup_shop=instance.pickup_shop).update(
             **validated_data, updated_at=timezone.now(),
         )
         if not updated:
-            raise serializers.ValidationError({"detail": "You can only change an order while it is pending."})
+            raise serializers.ValidationError({"detail": "This order has changed. Reload it before editing again."})
         instance.refresh_from_db()
         return instance
 

@@ -1,6 +1,7 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
+from django.db import transaction
 from django.http import FileResponse, Http404
 from rest_framework import status
 from rest_framework.decorators import action
@@ -21,23 +22,20 @@ class OrderViewSet(ModelViewSet):
 
     def get_queryset(self):
         orders = Order.objects.select_related("student", "handout")
-        if self.request.user.is_staff:
-            return orders_for(self.request.user, orders)
-        return orders.filter(student=self.request.user)
+        return orders_for(self.request.user, orders)
 
     def create(self, request, *args, **kwargs):
-        if request.user.is_staff:
+        if request.user.is_staff or request.user.is_superuser:
             raise PermissionDenied("Only students can place orders.")
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         order = serializer.save()
-
         notify_shop(f"New order #{order.id} (token {order.token})", order)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def get_changeable_order(self):
         order = self.get_object()
-        if self.request.user.is_staff:
+        if self.request.user.is_staff or self.request.user.is_superuser:
             raise PermissionDenied("Only the student who placed the order can change it.")
         if order.status != "pending":
             raise ValidationError({"detail": "You can only change an order while it is pending."})
@@ -45,9 +43,13 @@ class OrderViewSet(ModelViewSet):
 
     def update(self, request, *args, **kwargs):
         order = self.get_changeable_order()
+        previous_shop = order.pickup_shop
         serializer = self.get_serializer(order, data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        with transaction.atomic():
+            saved = serializer.save()
+            if saved.pickup_shop != previous_shop:
+                notify_shop(f"{saved} was moved to your shop.", saved, reassigned=True)
         return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):

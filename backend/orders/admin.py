@@ -3,11 +3,13 @@
 
 from django.contrib import admin
 
+from config.admin import SuperuserModelAdmin
+
 from .models import Order
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(SuperuserModelAdmin):
     list_display = ["id", "token", "student", "pickup_shop", "status", "is_paid", "price", "need_by"]
     list_filter = ["pickup_shop", "status", "is_paid"]
     search_fields = ["student__username", "student__first_name", "student__last_name"]

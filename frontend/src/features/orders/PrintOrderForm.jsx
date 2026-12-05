@@ -13,13 +13,13 @@ import { fieldError } from "../../shared/forms/fieldError.js";
 import { useSubmission } from "../../shared/hooks/useSubmission.js";
 import { useResource } from "../../shared/hooks/useResource.js";
 import { campusInput, campusTimestamp, money } from "../../shared/lib/campus.js";
-import { orderTitle } from "./orderPresentation.js";
+import { orderTitle, tokenLabel } from "./orderPresentation.js";
 import { usePdfCheck } from "./usePdfCheck.js";
 import { ResourceState } from "../../shared/ui/ResourceState.jsx";
 import "./order-form.css";
 
 const maxQuotePage = 5000;
-const defaults = { page_from: "1", page_to: "", copies: "1", color: false, double_sided: false, binding: "none", need_by: "", pickup_shop: "s_block" };
+const defaults = { page_from: "1", page_to: "", copies: "1", color: false, double_sided: false, binding: "none", need_by: "", pickup_shop: "" };
 
 function integerIn(value, min, max) {
   return /^[0-9]+$/.test(String(value)) && Number(value) >= min && Number(value) <= max;
@@ -38,6 +38,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
     pickup_shop: order.pickup_shop,
   } : defaults);
   const handouts = useResource(!order && source === "handout" ? "/handouts/" : null);
+  const shops = useResource("/shop/locations/");
   const handout = handouts.data?.find((item) => String(item.id) === handoutId);
   const pdf = usePdfCheck(!order && source === "pdf" ? file : null);
   const pages = order?.total_pages || (source === "pdf" ? pdf.pages : handout?.total_pages);
@@ -63,6 +64,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
     if (!pages) fields[source === "pdf" ? "file" : "handout"] = "Choose a valid PDF or handout.";
     if (!rangeValid) fields.page_from = maxPage ? "Enter a page range from 1 to " + maxPage + "." : "Choose a document first.";
     if (!copiesValid) fields.copies = "Enter a whole number from 1 to 50.";
+    if (!shops.data?.some((shop) => shop.code === values.pickup_shop)) fields.pickup_shop = "Choose a pickup shop.";
     const campusDate = event.currentTarget.elements.need_by.value;
     const needBy = campusTimestamp(campusDate);
     const clock = campusDate.slice(11, 16); // "HH:MM" from "YYYY-MM-DDTHH:MM"
@@ -83,13 +85,15 @@ export function PrintOrderForm({ order, preselected = "" }) {
       const saved = await request(order ? "/orders/" + order.id + "/" : "/orders/", {
         method: order ? "PUT" : "POST", body,
       });
-      navigate("/orders/" + saved.id, { replace: true,
-        state: { notice: order ? "Order updated." : "Order placed. Show your pickup token at the counter." } });
+      const title = order ? "Order updated." : "Order placed.";
+      const notice = `${title} Show token ${tokenLabel(saved.token)} at ${saved.pickup_shop_name}.`;
+      navigate("/orders/" + saved.id, { replace: true, state: { notice } });
     });
   }
 
   const pdfError = fieldError(pdf.error, "file") || pdf.error?.detail;
   const handoutError = fieldError(error, "handout");
+  const shopError = fieldError(error, "pickup_shop");
   return (
     <form className="workspace-split" noValidate onSubmit={save}>
       <div className="workspace-stack">
@@ -144,11 +148,17 @@ export function PrintOrderForm({ order, preselected = "" }) {
               <option value="none">No binding</option><option value="staple">Staple</option><option value="spiral">Spiral</option>
             </select>
           </label>
-          <label className="workspace-field">Pickup shop
-            <select value={values.pickup_shop} onChange={(event) => update("pickup_shop", event.target.value)}>
-              <option value="s_block">S Block</option><option value="sinclair">Sinclair</option><option value="cafe_store">Cafe Store</option>
-            </select>
-          </label>
+          <ResourceState resource={shops}>{(locations) => (
+            <label className="workspace-field">Pickup shop
+              <select name="pickup_shop" value={values.pickup_shop} required
+                onChange={(event) => update("pickup_shop", event.target.value)}
+                aria-invalid={Boolean(shopError)} aria-describedby={shopError ? "pickup-shop-error" : undefined}>
+                <option value="" disabled>Select a pickup shop</option>
+                {locations.map((shop) => <option key={shop.code} value={shop.code}>{shop.name}</option>)}
+              </select>
+              {shopError && <span className="field-error" id="pickup-shop-error">{shopError}</span>}
+            </label>
+          )}</ResourceState>
           <FormField label="Needed by (8:00 am to 5:00 pm)" name="need_by" type="datetime-local" required defaultValue={values.need_by}
             error={fieldError(error, "need_by")} />
         </fieldset>
@@ -162,7 +172,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
           <p className="field-error">{quote.error.detail}</p>
           <button type="button" className="button button-outline" onClick={quote.reload}>Retry quote</button>
         </div>}
-        <button type="submit" className="button button-primary auth-submit" disabled={pending}>
+        <button type="submit" className="button button-primary auth-submit" disabled={pending || !shops.data?.length}>
           {pending ? "Saving…" : order ? "Save changes" : "Place order"}
         </button>
       </aside>

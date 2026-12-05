@@ -43,8 +43,8 @@ const conversations = [
   "I only need pages 12 to 18.",
   "Got a notification, mine is printing.",
   "Mine's ready at S Block, token 084.",
-  "I'll collect mine from Sinclair after class.",
-  "Cafe Store is closer to my next class.",
+  "I'll collect mine from E Block after class.",
+  "Cafe Shop is closer to my next class.",
   "Don't forget, you pay in cash at pickup.",
 ];
 

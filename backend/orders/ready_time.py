@@ -15,10 +15,12 @@ def sheets(order):
     return (order.page_to - order.page_from + 1) * order.copies
 
 
-def fit_line():
+def fit_line(pickup_shop):
     # Least squares: find the line y = a + b*x that is closest to the past orders.
     # x = pages * copies, y = minutes the shop actually took.
-    done = Order.objects.filter(printing_started_at__isnull=False, ready_at__isnull=False)
+    done = Order.objects.filter(
+        pickup_shop=pickup_shop, printing_started_at__isnull=False, ready_at__isnull=False,
+    )
     xs = []
     ys = []
     for order in done:
@@ -49,14 +51,18 @@ def predict_minutes(order, a, b):
 
 
 def queue_estimates():
-    # walk the shop queue in order: each order is ready after every order ahead of it
-    a, b = fit_line()
+    # Orders wait behind jobs at their own pickup shop.
     queue = Order.objects.filter(status__in=["pending", "printing"]).order_by("need_by", "created_at")
 
     estimates = {}
-    total = 0
+    lines = {}
+    totals = {}
     now = timezone.now()
     for order in queue:
-        total += predict_minutes(order, a, b)
-        estimates[order.id] = now + timedelta(minutes=total)
+        shop = order.pickup_shop
+        if shop not in lines:
+            lines[shop] = fit_line(shop)
+            totals[shop] = 0
+        totals[shop] += predict_minutes(order, *lines[shop])
+        estimates[order.id] = now + timedelta(minutes=totals[shop])
     return estimates

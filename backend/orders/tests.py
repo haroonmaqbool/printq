@@ -75,7 +75,7 @@ class PdfCheckTests(APITestCase):
 class OrderSyncTests(APITestCase):
     def test_quote_and_order_updates_are_visible_to_the_correct_role(self):
         student = User.objects.create_user(username="sync-student")
-        staff = User.objects.create_user(username="sync-shop", is_staff=True)
+        staff = User.objects.create_user(username="sblock", is_staff=True)
         handout = Handout.objects.create(
             uploaded_by=student, course_code="CS-301", title="Lab manual",
             file="handouts/lab.pdf", total_pages=3,
@@ -85,7 +85,7 @@ class OrderSyncTests(APITestCase):
         quote = self.client.post("/api/orders/quote/", options)
         self.assertEqual(quote.json(), {"price": "10.00"})
         created = self.client.post("/api/orders/", {
-            **options, "handout": handout.pk, "need_by": tomorrow_10am(),
+            **options, "handout": handout.pk, "need_by": tomorrow_10am(), "pickup_shop": "s_block",
         })
         self.assertEqual(created.status_code, 201)
         order_id = created.json()["id"]
@@ -120,19 +120,20 @@ class OrderSyncTests(APITestCase):
 
     def test_pending_edit_and_cancel_update_the_shop_queue(self):
         student = User.objects.create_user(username="editing-student")
-        staff = User.objects.create_user(username="editing-shop", is_staff=True)
+        staff = User.objects.create_user(username="sblock", is_staff=True)
         handout = Handout.objects.create(
             uploaded_by=student, course_code="CS-301", title="Lab manual",
             file="handouts/lab.pdf", total_pages=3,
         )
         options = {"page_from": 1, "page_to": 1, "copies": 1, "need_by": tomorrow_10am()}
         self.client.force_authenticate(student)
-        created = self.client.post("/api/orders/", {**options, "handout": handout.pk})
+        created = self.client.post("/api/orders/", {**options, "handout": handout.pk, "pickup_shop": "s_block"})
         self.assertEqual(created.status_code, 201)
         path = f"/api/orders/{created.json()['id']}/"
         edited = self.client.put(path, {**options, "copies": 2})
         self.assertEqual(edited.status_code, 200)
         self.assertEqual(edited.json()["price"], "20.00")
+        self.assertEqual(edited.json()["pickup_shop"], "s_block")
 
         self.client.force_authenticate(staff)
         self.assertEqual(self.client.get("/api/shop/queue/").json()[0]["copies"], 2)
@@ -152,6 +153,7 @@ class OrderSyncTests(APITestCase):
         late = tomorrow_10am().replace(hour=20)  # 8:00 pm, the shops are closed
         response = self.client.post("/api/orders/", {
             "page_from": 1, "page_to": 1, "copies": 1, "handout": handout.pk, "need_by": late,
+            "pickup_shop": "s_block",
         })
         self.assertEqual(response.status_code, 400)
         self.assertIn("need_by", response.json())

@@ -9,14 +9,17 @@ SHOP_LOGINS = {"sblock": "s_block", "sinclair": "sinclair", "cafestore": "cafe_s
 
 
 def shop_of(user):
-    # the shop code for a shop account, or None for the admin (the admin sees every shop)
+    # The shop code for a mapped staff account.
     return SHOP_LOGINS.get(user.username) if user.is_staff else None
 
 
 def orders_for(user, orders):
-    # a shop only works with the orders that will be collected from it
+    if user.is_superuser:
+        return orders.all()
+    if not user.is_staff:
+        return orders.filter(student=user)
     shop = shop_of(user)
-    return orders.filter(pickup_shop=shop) if shop else orders
+    return orders.filter(pickup_shop=shop) if shop else orders.none()
 
 
 class Order(models.Model):
@@ -28,9 +31,9 @@ class Order(models.Model):
     ]
     # the print shops on the FCCU campus, the student picks where to collect
     SHOP_CHOICES = [
+        ("sinclair", "E Block"),  # Keep the stored code for existing orders and accounts.
         ("s_block", "S Block"),
-        ("sinclair", "Sinclair"),
-        ("cafe_store", "Cafe Store"),
+        ("cafe_store", "Cafe Shop"),
     ]
     BINDING_CHOICES = [
         ("none", "No binding"),

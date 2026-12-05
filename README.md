@@ -2,7 +2,7 @@
 
 Order your prints online and skip the queue at the FCCU print shops.
 
-Upload a PDF or pick a class handout, choose your print settings, see the price and get a pickup token. The shop prints it, you get a notification, and you collect it.
+Upload a PDF or pick a class handout, choose your print settings, and select E Block, S Block, or Cafe Shop for pickup. You'll see the price and get a pickup token. The selected shop prints your order and sends an alert when it's ready.
 
 **Live site:** https://printq-fccu.netlify.app
 
@@ -12,8 +12,8 @@ Built with React, Django REST Framework and SQLite.
 
 ## Features
 
-- **Students:** sign up and verify email, place, edit and cancel orders, use class handouts, get notified when an order is ready
-- **Print shops:** work through a queue sorted by need-by time, update order status, set prices, see weekly charts
+- **Students:** verify email, place, edit and cancel orders, change the pickup shop while an order is pending, and get notified when it's ready
+- **Print shops:** see orders, alerts and weekly charts for their location, update order status, and set shared print prices
 - **Admin:** totals for every shop and the Django admin panel
 
 ## Run locally
@@ -46,13 +46,16 @@ Then open http://localhost:5173.
 | Role | Username | Password |
 | --- | --- | --- |
 | Student | `271047778` or `271048371` | `student` |
-| Print shop | `sblock`, `sinclair` or `cafestore` | `admin` |
+| E Block shopkeeper | `sinclair` | `admin` |
+| S Block shopkeeper | `sblock` | `admin` |
+| Cafe Shop shopkeeper | `cafestore` | `admin` |
 | Admin | `admin` | `admin` |
 
 ## Screenshots
 
 | | |
 | --- | --- |
-| ![Landing page](screenshots/01-landing.jpg) | ![New order](screenshots/05-new-order.jpg) |
+| ![Landing page](screenshots/01-landing.jpg) | ![New order with a pickup shop selected](screenshots/05-new-order.jpg) |
 | ![My orders](screenshots/04-my-orders.jpg) | ![Order details](screenshots/06-order-details.jpg) |
-| ![Shop queue](screenshots/09-shop-queue.jpg) | ![Admin statistics](screenshots/12-admin-statistics.jpg) |
+| ![E Block queue](screenshots/09-shop-queue.jpg)<br>E Block queue | ![S Block queue](screenshots/10-s-block-queue.jpg)<br>S Block queue |
+| ![Cafe Shop queue](screenshots/11-cafe-shop-queue.jpg)<br>Cafe Shop queue | ![Admin statistics](screenshots/12-admin-statistics.jpg)<br>Admin statistics |

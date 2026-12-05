@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useResource } from "../../shared/hooks/useResource.js";
+import { useAuth } from "../../shared/session/useAuth.js";
 import { Notice } from "../../shared/ui/Notice.jsx";
 import { PageHeading } from "../../shared/ui/PageHeading.jsx";
 import { ResourceState } from "../../shared/ui/ResourceState.jsx";
@@ -18,6 +19,7 @@ const shopViews = {
 };
 
 export function ShopQueuePage() {
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const selected = params.get("view");
   const tab = Object.hasOwn(shopViews, selected) ? selected : "active";
@@ -31,7 +33,8 @@ export function ShopQueuePage() {
   }
   return (
     <>
-      <PageHeading title="Print shop queue" description="Work through orders by need-by time and record each pickup." />
+      <PageHeading title={user.shop_name ? `${user.shop_name} queue` : "Print shop queue"}
+        description="Work through orders by need-by time and record each pickup." />
       <div className="workspace-filters" role="group" aria-label="Queue view">
         {Object.entries(shopViews).map(([key, option]) => (
           <button key={key} type="button" className="button button-outline" aria-pressed={tab === key}
