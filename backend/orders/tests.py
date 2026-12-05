@@ -18,6 +18,10 @@ from .models import Order
 from .pdf import MAX_PDF_SIZE
 
 
+def tomorrow_10am():
+    return timezone.localtime().replace(hour=10, minute=0, second=0, microsecond=0) + timedelta(days=1)
+
+
 class PdfCheckTests(APITestCase):
     url = "/api/orders/check-pdf/"
 
@@ -81,7 +85,7 @@ class OrderSyncTests(APITestCase):
         quote = self.client.post("/api/orders/quote/", options)
         self.assertEqual(quote.json(), {"price": "10.00"})
         created = self.client.post("/api/orders/", {
-            **options, "handout": handout.pk, "need_by": timezone.now() + timedelta(hours=1),
+            **options, "handout": handout.pk, "need_by": tomorrow_10am(),
         })
         self.assertEqual(created.status_code, 201)
         order_id = created.json()["id"]
@@ -121,7 +125,7 @@ class OrderSyncTests(APITestCase):
             uploaded_by=student, course_code="CS-301", title="Lab manual",
             file="handouts/lab.pdf", total_pages=3,
         )
-        options = {"page_from": 1, "page_to": 1, "copies": 1, "need_by": timezone.now() + timedelta(hours=1)}
+        options = {"page_from": 1, "page_to": 1, "copies": 1, "need_by": tomorrow_10am()}
         self.client.force_authenticate(student)
         created = self.client.post("/api/orders/", {**options, "handout": handout.pk})
         self.assertEqual(created.status_code, 201)
@@ -137,3 +141,17 @@ class OrderSyncTests(APITestCase):
         self.client.force_authenticate(staff)
         self.assertEqual(self.client.get("/api/shop/queue/").json(), [])
         self.assertTrue(Handout.objects.filter(pk=handout.pk).exists())
+
+    def test_need_by_must_be_in_shop_hours(self):
+        student = User.objects.create_user(username="late-student")
+        handout = Handout.objects.create(
+            uploaded_by=student, course_code="CS-301", title="Lab manual",
+            file="handouts/lab.pdf", total_pages=3,
+        )
+        self.client.force_authenticate(student)
+        late = tomorrow_10am().replace(hour=20)  # 8:00 pm, the shops are closed
+        response = self.client.post("/api/orders/", {
+            "page_from": 1, "page_to": 1, "copies": 1, "handout": handout.pk, "need_by": late,
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("need_by", response.json())

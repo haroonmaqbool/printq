@@ -5,6 +5,7 @@
 
 export const apiBase = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/+$/, "");
 
+// error with the HTTP status, a message to show, and the errors for each form field
 export class ApiError extends Error {
   constructor(status, detail, fields = {}) {
     super(detail);
@@ -15,17 +16,10 @@ export class ApiError extends Error {
   }
 }
 
-const fallbackErrors = {
-  400: "Check the information you entered and try again.",
-  401: "Your session has expired. Sign in again.",
-  403: "You don't have access to this action.",
-  404: "The requested resource could not be found.",
-  502: "The service is temporarily unavailable. Try again shortly.",
-};
-
 export async function apiRequest(path, { method = "GET", body, token, signal, onUnauthorized, download = false } = {}) {
   const headers = new Headers({ Accept: download ? "*/*" : "application/json" });
   if (token) headers.set("Authorization", `Token ${token}`);
+  // files are sent as FormData, everything else as JSON
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers.set("Content-Type", "application/json");
 
@@ -38,36 +32,26 @@ export async function apiRequest(path, { method = "GET", body, token, signal, on
       signal,
     });
   } catch (error) {
-    if (signal?.aborted || error.name === "AbortError") throw error;
+    if (error.name === "AbortError") throw error; // the page stopped the request itself
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
   }
 
+  // 401 means the token is not valid any more, so the user is logged out
   if (response.status === 401 && token) onUnauthorized?.(token);
+
   if (response.ok && download) {
     return { blob: await response.blob(), disposition: response.headers.get("Content-Disposition") };
   }
-  const raw = response.status === 204 ? "" : await response.text();
-  let data = null;
-  if (raw && response.headers.get("Content-Type")?.includes("application/json")) {
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      if (response.ok) throw new ApiError(response.status, "The server returned an unreadable response.");
-    }
-  }
+
+  // 204 (after a delete) has no body
+  const isJson = response.headers.get("Content-Type")?.includes("application/json");
+  const data = response.status !== 204 && isJson ? await response.json() : null;
 
   if (!response.ok) {
-    const { detail, non_field_errors, ...fields } =
-      data && typeof data === "object" && !Array.isArray(data) ? data : {};
-    throw new ApiError(
-      response.status,
-      (typeof detail === "string" && detail) ||
-        (typeof non_field_errors?.[0] === "string" && non_field_errors[0]) ||
-        fallbackErrors[response.status] ||
-        "Something went wrong. Please try again.",
-      fields,
-    );
+    // DRF sends {"detail": "..."} or {"field": ["error"]}
+    const { detail, non_field_errors, ...fields } = data && !Array.isArray(data) ? data : {};
+    const message = detail || non_field_errors?.[0] || "Something went wrong. Please try again.";
+    throw new ApiError(response.status, message, fields);
   }
-  if (raw && data === null) throw new ApiError(response.status, "The server returned an unreadable response.");
   return data;
 }

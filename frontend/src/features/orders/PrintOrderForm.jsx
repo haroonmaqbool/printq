@@ -65,7 +65,9 @@ export function PrintOrderForm({ order, preselected = "" }) {
     if (!copiesValid) fields.copies = "Enter a whole number from 1 to 50.";
     const campusDate = event.currentTarget.elements.need_by.value;
     const needBy = campusTimestamp(campusDate);
+    const clock = campusDate.slice(11, 16); // "HH:MM" from "YYYY-MM-DDTHH:MM"
     if (!campusDate || !(new Date(needBy).getTime() > Date.now())) fields.need_by = "Choose a future campus date and time.";
+    else if (clock < "08:00" || clock > "17:00") fields.need_by = "Choose a time between 8:00 am and 5:00 pm, when the shops are open.";
     if (Object.keys(fields).length) return setError(new ApiError(400, "Check the highlighted fields.", fields));
     if (!price || quote.error) return setError(new ApiError(400, "Wait for the price estimate or retry the quote."));
     submit(async (signal) => {
@@ -147,7 +149,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
               <option value="s_block">S Block</option><option value="sinclair">Sinclair</option><option value="cafe_store">Cafe Store</option>
             </select>
           </label>
-          <FormField label="Needed by (campus time)" name="need_by" type="datetime-local" required defaultValue={values.need_by}
+          <FormField label="Needed by (8:00 am to 5:00 pm)" name="need_by" type="datetime-local" required defaultValue={values.need_by}
             error={fieldError(error, "need_by")} />
         </fieldset>
       </div>

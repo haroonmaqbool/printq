@@ -2,8 +2,9 @@
 // Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 //
 // Keeps the logged in user and token, has login and logout.
+// The token is saved in localStorage so the user stays logged in after a refresh.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../api/client.js";
 import { AuthContext } from "./useAuth.js";
 
@@ -11,61 +12,40 @@ const tokenKey = "printq.token";
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(tokenKey));
-  const currentToken = useRef(token);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(token));
   const [sessionError, setSessionError] = useState(null);
-  const refreshRequest = useRef(null);
 
-  function endRefresh() {
-    refreshRequest.current?.abort();
-    refreshRequest.current = null;
-  }
-
-  const clearSession = useCallback((rejectedToken) => {
-    if (currentToken.current !== rejectedToken) return;
-    endRefresh();
+  // forget the token, for logout or when Django says the token is not valid any more
+  const clearSession = useCallback(() => {
     localStorage.removeItem(tokenKey);
-    currentToken.current = null;
     setToken(null);
     setUser(null);
     setSessionError(null);
     setLoading(false);
   }, []);
 
+  // after a page refresh, ask Django who the saved token belongs to
   const refreshUser = useCallback(async () => {
-    const savedToken = currentToken.current;
+    const savedToken = localStorage.getItem(tokenKey);
     if (!savedToken) return;
-    endRefresh();
-    const controller = new AbortController();
-    refreshRequest.current = controller;
     setLoading(true);
     setSessionError(null);
     try {
-      const account = await apiRequest("/auth/me/", {
-        token: savedToken,
-        signal: controller.signal,
-        onUnauthorized: clearSession,
-      });
-      if (!controller.signal.aborted) setUser(account);
+      setUser(await apiRequest("/auth/me/", { token: savedToken, onUnauthorized: clearSession }));
     } catch (error) {
-      if (!controller.signal.aborted) setSessionError(error);
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
+      if (error.status !== 401) setSessionError(error);
     }
+    setLoading(false);
   }, [clearSession]);
 
   useEffect(() => {
     refreshUser();
-    return endRefresh;
   }, [refreshUser]);
 
   async function login(credentials, signal) {
     const session = await apiRequest("/auth/login/", { method: "POST", body: credentials, signal });
-    if (signal?.aborted) return;
-    endRefresh();
     localStorage.setItem(tokenKey, session.token);
-    currentToken.current = session.token;
     setToken(session.token);
     setUser(session.user);
     setSessionError(null);
@@ -74,29 +54,20 @@ export function AuthProvider({ children }) {
   }
 
   async function logout(signal) {
-    const savedToken = currentToken.current;
-    if (!savedToken) return;
     try {
-      await apiRequest("/auth/logout/", {
-        method: "POST",
-        token: savedToken,
-        signal,
-        onUnauthorized: clearSession,
-      });
+      await apiRequest("/auth/logout/", { method: "POST", token, signal });
     } catch (error) {
-      if (error.status !== 401) throw error;
+      if (error.status !== 401) throw error; // token already gone is fine
     }
-    clearSession(savedToken);
+    clearSession();
   }
 
-  const request = useCallback((path, options) => {
-    return apiRequest(path, { ...options, token: currentToken.current, onUnauthorized: clearSession });
-  }, [clearSession]);
+  // every page uses this to call the API with the logged in user's token
+  const request = useCallback(
+    (path, options) => apiRequest(path, { ...options, token, onUnauthorized: clearSession }),
+    [token, clearSession],
+  );
 
-  const value = {
-    user, token, loading, sessionError, login, logout, refreshUser, request,
-    forgetSession: () => clearSession(currentToken.current),
-  };
-
+  const value = { user, token, loading, sessionError, login, logout, refreshUser, request, forgetSession: clearSession };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

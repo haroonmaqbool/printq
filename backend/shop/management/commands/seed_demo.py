@@ -142,6 +142,16 @@ def to_half_hour(time):
     return time.replace(minute=0) + timedelta(hours=1)
 
 
+def in_shop_hours(time):
+    # shops are open 8:00 am to 5:00 pm, so move early times to 8:00 and late times to 9:00 next day
+    time = timezone.localtime(time)
+    if time.hour < 8:
+        return time.replace(hour=8, minute=0)
+    if time.hour >= 17 and (time.hour, time.minute) != (17, 0):
+        return (time + timedelta(days=1)).replace(hour=9, minute=0)
+    return time
+
+
 def print_options(pages):
     # copies, colour, double sided, binding, chosen the way students usually order
     copies = random.choice([1, 1, 1, 1, 2, 2, 3])
@@ -179,7 +189,7 @@ def new_order(student, created, token, handouts, handout=None):
         color=color,
         double_sided=double_sided,
         binding=binding,
-        need_by=to_half_hour(created + timedelta(hours=random.choice([2, 3, 4, 6, 20, 24]))),
+        need_by=in_shop_hours(to_half_hour(created + timedelta(hours=random.choice([2, 3, 4, 6, 20, 24])))),
         pickup_shop=random.choice(["s_block", "s_block", "sinclair", "cafe_store"]),  # S Block is the busiest
         price=calculate_price(pages, copies, color, binding),
         token=token,
@@ -268,7 +278,7 @@ class Command(BaseCommand):
             lab_manual = handouts[0] if token in lab_manual_tokens else None
             order = new_order(student, created, token, handouts, lab_manual)
             if order.need_by <= now:
-                Order.objects.filter(pk=order.pk).update(need_by=to_half_hour(now + timedelta(hours=2)))
+                Order.objects.filter(pk=order.pk).update(need_by=in_shop_hours(to_half_hour(now + timedelta(hours=2))))
             notify_shop(f"New order #{order.id} (token {token})", order)
 
             if status == "pending":
