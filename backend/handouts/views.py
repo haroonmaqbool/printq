@@ -3,6 +3,7 @@
 #
 # Shared handouts: list/search, upload, download and delete (uploader only).
 
+from django.db import transaction
 from django.http import FileResponse, Http404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -28,16 +29,18 @@ class HandoutViewSet(viewsets.ModelViewSet):
         serializer.save(uploaded_by=self.request.user)
 
     def destroy(self, request, *args, **kwargs):
-        handout = self.get_object()
-        if handout.uploaded_by != request.user:
-            raise PermissionDenied("Only the uploader can delete this handout.")
-        if handout.orders.filter(status__in=["pending", "printing", "ready"]).exists():
-            return Response(
-                {"detail": "This handout still has orders waiting to be printed."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        handout.file.delete(save=False)  # remove the PDF from disk
-        handout.delete()
+        with transaction.atomic():
+            handout = self.get_object()
+            if handout.uploaded_by != request.user:
+                raise PermissionDenied("Only the uploader can delete this handout.")
+            if handout.orders.exclude(status="collected").exists():
+                return Response(
+                    {"detail": "This handout still has orders waiting for pickup or printing."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            storage, name = handout.file.storage, handout.file.name
+            handout.delete()
+            transaction.on_commit(lambda: storage.delete(name), robust=True)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])

@@ -9,35 +9,37 @@ import { useAuth } from "../session/useAuth.js";
 
 export function useResource(path, { poll = false } = {}) {
   const { request } = useAuth();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
   const [version, setVersion] = useState(0); // reload() adds 1, which loads again
 
   useEffect(() => {
-    setData(null);
-    setError(null);
     if (!path) return;
-    let stopped = false; // set when the page closes, so late answers are ignored
+    const controller = new AbortController();
+    let timer;
 
     async function load() {
       try {
-        const result = await request(path);
-        if (!stopped) {
-          setData(result);
-          setError(null);
+        const data = await request(path, { signal: controller.signal });
+        if (!controller.signal.aborted) setResult({ path, request, data, error: null });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setResult((previous) => ({
+            path, request, error,
+            data: previous?.path === path && previous.request === request ? previous.data : null,
+          }));
         }
-      } catch (err) {
-        if (!stopped) setError(err);
+      } finally {
+        if (poll && !controller.signal.aborted) timer = setTimeout(load, 5000);
       }
     }
 
     load();
-    const timer = poll ? setInterval(load, 5000) : null;
     return () => {
-      stopped = true;
-      clearInterval(timer);
+      controller.abort();
+      clearTimeout(timer);
     };
   }, [path, poll, version, request]);
 
-  return { data, error, reload: () => setVersion((value) => value + 1) };
+  const current = result?.path === path && result.request === request ? result : null;
+  return { data: current?.data ?? null, error: current?.error ?? null, reload: () => setVersion((value) => value + 1) };
 }

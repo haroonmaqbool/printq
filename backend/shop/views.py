@@ -6,6 +6,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -42,27 +43,26 @@ def queue(request):
 @api_view(["PATCH"])
 @permission_classes([IsAdminUser])
 def change_status(request, pk):
-    # a shop can only change orders for its own location
-    order = get_object_or_404(orders_for(request.user, Order.objects), pk=pk)
-    serializer = StatusSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    new_status = serializer.validated_data["status"]
+    data = request.data
+    with transaction.atomic():
+        order = get_object_or_404(orders_for(request.user, Order.objects.select_related("student")), pk=pk)
+        serializer = StatusSerializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        new_status = serializer.validated_data["status"]
 
-    # orders only move one step: pending -> printing -> ready -> collected
-    if NEXT_STATUS.get(order.status) != new_status:
-        return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
+        if NEXT_STATUS.get(order.status) != new_status:
+            return Response({"detail": "Status can only move forward one step."}, status=status.HTTP_400_BAD_REQUEST)
 
-    now = timezone.now()
-    order.status = new_status
-    if new_status == "printing":
-        order.printing_started_at = now
-        notify(order.student, f"{order} is being printed.", order)
-    elif new_status == "ready":
-        order.ready_at = now
-        notify(order.student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
-    elif new_status == "collected":
-        order.is_paid = True  # cash is paid when the student collects
-    order.save()
+        order.status = new_status
+        if new_status == "printing":
+            order.printing_started_at = timezone.now()
+            notify(order.student, f"{order} is being printed.", order)
+        elif new_status == "ready":
+            order.ready_at = timezone.now()
+            notify(order.student, f"{order} is ready for pickup at {order.get_pickup_shop_display()}.", order)
+        elif new_status == "collected":
+            order.is_paid = True
+        order.save(update_fields=["status", "printing_started_at", "ready_at", "is_paid", "updated_at"])
     return Response(OrderSerializer(order).data)
 
 

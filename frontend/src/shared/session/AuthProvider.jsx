@@ -25,6 +25,10 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
+  const clearRejectedSession = useCallback((rejectedToken) => {
+    if (localStorage.getItem(tokenKey) === rejectedToken) clearSession();
+  }, [clearSession]);
+
   // after a page refresh, ask Django who the saved token belongs to
   const refreshUser = useCallback(async () => {
     const savedToken = localStorage.getItem(tokenKey);
@@ -32,12 +36,13 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setSessionError(null);
     try {
-      setUser(await apiRequest("/auth/me/", { token: savedToken, onUnauthorized: clearSession }));
+      const currentUser = await apiRequest("/auth/me/", { token: savedToken, onUnauthorized: clearRejectedSession });
+      if (localStorage.getItem(tokenKey) === savedToken) setUser(currentUser);
     } catch (error) {
-      if (error.status !== 401) setSessionError(error);
+      if (error.status !== 401 && localStorage.getItem(tokenKey) === savedToken) setSessionError(error);
     }
-    setLoading(false);
-  }, [clearSession]);
+    if (localStorage.getItem(tokenKey) === savedToken) setLoading(false);
+  }, [clearRejectedSession]);
 
   useEffect(() => {
     refreshUser();
@@ -64,8 +69,8 @@ export function AuthProvider({ children }) {
 
   // every page uses this to call the API with the logged in user's token
   const request = useCallback(
-    (path, options) => apiRequest(path, { ...options, token, onUnauthorized: clearSession }),
-    [token, clearSession],
+    (path, options) => apiRequest(path, { ...options, token, onUnauthorized: clearRejectedSession }),
+    [token, clearRejectedSession],
   );
 
   const value = { user, token, loading, sessionError, login, logout, refreshUser, request, forgetSession: clearSession };

@@ -12,8 +12,8 @@ from rest_framework import serializers
 
 class RegisterSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(write_only=True, max_length=150)
-    password = serializers.CharField(write_only=True)
-    confirm_password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True, max_length=4096, trim_whitespace=False)
+    confirm_password = serializers.CharField(write_only=True, max_length=4096, trim_whitespace=False)
 
     class Meta:
         model = User
@@ -25,7 +25,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_username(self, value):
         # students sign up with their 9 digit FCCU roll number, it is also their username
-        if not (value.isdigit() and len(value) == 9):
+        if not (value.isascii() and value.isdigit() and len(value) == 9):
             raise serializers.ValidationError("Enter your 9 digit roll number.")
         if User.objects.filter(username=value).exists():
             raise serializers.ValidationError("An account with this roll number already exists.")
@@ -61,8 +61,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField()
-    password = serializers.CharField()
+    username = serializers.CharField(max_length=150)
+    password = serializers.CharField(max_length=4096, trim_whitespace=False)
 
 
 class ResendVerificationSerializer(serializers.Serializer):

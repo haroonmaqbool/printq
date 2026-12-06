@@ -16,7 +16,7 @@ from .pricing import calculate_price, next_token
 
 class OrderSerializer(serializers.ModelSerializer):
     file = serializers.FileField(write_only=True, required=False)
-    copies = serializers.IntegerField(min_value=1, max_value=50, default=1)
+    copies = serializers.IntegerField(min_value=1, max_value=50, required=False)
 
     student = serializers.CharField(source="student.username", read_only=True)
     student_name = serializers.CharField(source="student.get_full_name", read_only=True)
@@ -65,6 +65,10 @@ class OrderSerializer(serializers.ModelSerializer):
             # when editing, the file or handout stays the same
             if "file" in data or "handout" in data:
                 raise serializers.ValidationError("You can't change the file of an existing order.")
+            # DRF treats absent multipart checkboxes as false. An edit may omit them.
+            for option in ("color", "double_sided"):
+                if option not in self.initial_data:
+                    data.pop(option, None)
             total_pages = self.instance.total_pages
         elif file and handout:
             raise serializers.ValidationError("Choose either your own file or a handout, not both.")
@@ -82,12 +86,19 @@ class OrderSerializer(serializers.ModelSerializer):
 
         pages = page_to - page_from + 1
         data["total_pages"] = total_pages
-        data["price"] = calculate_price(pages, data["copies"], data.get("color", False), data.get("binding", "none"))
+        copies = data.get("copies", getattr(self.instance, "copies", 1))
+        color = data.get("color", getattr(self.instance, "color", False))
+        binding = data.get("binding", getattr(self.instance, "binding", "none"))
+        price = calculate_price(pages, copies, color, binding)
+        if price >= 10 ** 12:
+            raise serializers.ValidationError("The total is too high. Reduce the page range or number of copies.")
+        data["price"] = price
         return data
 
     def create(self, data):
         data["student"] = self.context["request"].user
-        data["token"] = next_token()
+        data["created_at"] = timezone.now()
+        data["token"] = next_token(timezone.localdate(data["created_at"]))
         return super().create(data)
 
 

@@ -53,21 +53,24 @@ export function PrintOrderForm({ order, preselected = "" }) {
     color: values.color, binding: values.binding };
 
   // ask the server for the price every time the print options change
-  const [quote, setQuote] = useState({ price: null, error: null, loading: false });
+  const [quoteResult, setQuoteResult] = useState(null);
   const [quoteTry, setQuoteTry] = useState(0); // "Retry quote" adds 1, which asks again
   const optionsText = JSON.stringify(options);
+  const canQuote = rangeValid && copiesValid;
   useEffect(() => {
-    if (!rangeValid || !copiesValid) {
-      setQuote({ price: null, error: null, loading: false });
-      return;
-    }
-    let stopped = false;
-    setQuote({ price: null, error: null, loading: true });
-    request("/orders/quote/", { method: "POST", body: JSON.parse(optionsText) })
-      .then((data) => { if (!stopped) setQuote({ price: data.price, error: null, loading: false }); })
-      .catch((error) => { if (!stopped) setQuote({ price: null, error, loading: false }); });
-    return () => { stopped = true; };
-  }, [optionsText, rangeValid, copiesValid, quoteTry, request]);
+    if (!canQuote) return;
+    const controller = new AbortController();
+    request("/orders/quote/", { method: "POST", body: JSON.parse(optionsText), signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setQuoteResult({ optionsText, quoteTry, price: data.price });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setQuoteResult({ optionsText, quoteTry, error });
+      });
+    return () => controller.abort();
+  }, [optionsText, canQuote, quoteTry, request]);
+  const quote = canQuote && quoteResult?.optionsText === optionsText && quoteResult.quoteTry === quoteTry
+    ? quoteResult : { loading: canQuote };
   const price = quote.price;
   const update = (key, value) => setValues((current) => ({ ...current, [key]: value }));
 
@@ -186,7 +189,7 @@ export function PrintOrderForm({ order, preselected = "" }) {
           <p className="field-error">{quote.error.detail}</p>
           <button type="button" className="button button-outline" onClick={() => setQuoteTry((value) => value + 1)}>Retry quote</button>
         </div>}
-        <button type="submit" className="button button-primary auth-submit" disabled={pending || !shops.data?.length}>
+        <button type="submit" className="button button-primary auth-submit" disabled={pending || quote.loading || !shops.data?.length}>
           {pending ? "Saving…" : order ? "Save changes" : "Place order"}
         </button>
       </aside>

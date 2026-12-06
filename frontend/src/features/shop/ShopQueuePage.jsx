@@ -15,7 +15,7 @@ import "./queue.css";
 
 const shopViews = {
   active: { label: "Active queue", endpoint: "/shop/queue/", empty: "No pending or printing orders." },
-  ready: { label: "Ready for pickup", endpoint: "/orders/", empty: "No orders are waiting for pickup." },
+  ready: { label: "Ready for pickup", endpoint: "/orders/?status=ready", empty: "No orders are waiting for pickup." },
 };
 
 export function ShopQueuePage() {
@@ -42,12 +42,9 @@ export function ShopQueuePage() {
         ))}
       </div>
       {notice && <p className="workspace-success" role="status">{notice}</p>}
-      <ResourceState resource={resource}>{(items) => {
-        // the shop's order list has every status, so keep only the ready ones
-        const rows = tab === "ready" ? items.filter((order) => order.status === "ready") : items;
-        if (!rows.length) return <Notice title={view.empty} />;
-        return <QueueTable orders={rows} onChanged={onChanged} />;
-      }}</ResourceState>
+      <ResourceState resource={resource}>{(orders) => orders.length
+        ? <QueueTable orders={orders} onChanged={onChanged} />
+        : <Notice title={view.empty} />}</ResourceState>
     </>
   );
 }

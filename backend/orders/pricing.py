@@ -6,11 +6,10 @@
 from decimal import Decimal
 
 from django.db.models import Max
-from django.utils import timezone
 
 from shop.models import PriceSetting
 
-from .models import Order
+from .models import DailyPickupSequence, Order
 
 
 def calculate_price(pages, copies, color, binding):
@@ -27,10 +26,11 @@ def calculate_price(pages, copies, color, binding):
     return pages * copies * rate + binding_cost * copies
 
 
-def next_token():
-    # tokens restart from 1 every day
-    today = timezone.localdate()
-    last = Order.objects.filter(created_at__date=today).aggregate(Max("token"))["token__max"]
-    if last is None:
-        last = 0
-    return last + 1
+def next_token(day):
+    # Called inside the order creation transaction. Existing orders include
+    # orders placed before the sequence was introduced and orders entered in admin.
+    sequence, _ = DailyPickupSequence.objects.get_or_create(day=day, defaults={"last_token": 0})
+    last_order_token = Order.objects.filter(created_at__date=day).aggregate(Max("token"))["token__max"] or 0
+    sequence.last_token = max(sequence.last_token, last_order_token) + 1
+    sequence.save(update_fields=["last_token"])
+    return sequence.last_token

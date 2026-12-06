@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -127,12 +128,15 @@ class OrderSyncTests(APITestCase):
         )
         options = {"page_from": 1, "page_to": 1, "copies": 1, "need_by": tomorrow_10am()}
         self.client.force_authenticate(student)
-        created = self.client.post("/api/orders/", {**options, "handout": handout.pk, "pickup_shop": "s_block"})
+        initial = {**options, "handout": handout.pk, "pickup_shop": "s_block", "color": True, "binding": "staple"}
+        created = self.client.post("/api/orders/", initial)
         self.assertEqual(created.status_code, 201)
         path = f"/api/orders/{created.json()['id']}/"
         edited = self.client.put(path, {**options, "copies": 2})
         self.assertEqual(edited.status_code, 200)
-        self.assertEqual(edited.json()["price"], "20.00")
+        self.assertEqual(edited.json()["price"], "60.00")
+        self.assertEqual(edited.json()["color"], True)
+        self.assertEqual(edited.json()["binding"], "staple")
         self.assertEqual(edited.json()["pickup_shop"], "s_block")
 
         self.client.force_authenticate(staff)
@@ -142,6 +146,30 @@ class OrderSyncTests(APITestCase):
         self.client.force_authenticate(staff)
         self.assertEqual(self.client.get("/api/shop/queue/").json(), [])
         self.assertTrue(Handout.objects.filter(pk=handout.pk).exists())
+
+        self.client.force_authenticate(student)
+        replacement = self.client.post("/api/orders/", initial)
+        self.assertEqual(replacement.status_code, 201)
+        self.assertGreater(replacement.json()["token"], created.json()["token"])
+        self.assertEqual(self.client.delete(f"/api/handouts/{handout.pk}/").status_code, 400)
+
+    def test_largest_quotable_total_can_be_saved_and_read(self):
+        student = User.objects.create_user(username="large-order-student")
+        handout = Handout.objects.create(
+            uploaded_by=student, course_code="CS-301", title="Long manual",
+            file="handouts/long.pdf", total_pages=5000,
+        )
+        PriceSetting.get_prices()
+        PriceSetting.objects.update(color_per_page="999999.99", spiral_price="999999.99")
+        self.client.force_authenticate(student)
+        options = {"page_from": 1, "page_to": 5000, "copies": 50, "color": True, "binding": "spiral"}
+        quote = self.client.post("/api/orders/quote/", options)
+        created = self.client.post("/api/orders/", {
+            **options, "handout": handout.pk, "need_by": tomorrow_10am(), "pickup_shop": "sinclair",
+        })
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["price"], quote.json()["price"])
+        self.assertEqual(Order.objects.get(pk=created.json()["id"]).price, Decimal(quote.json()["price"]))
 
     def test_need_by_must_be_in_shop_hours(self):
         student = User.objects.create_user(username="late-student")
