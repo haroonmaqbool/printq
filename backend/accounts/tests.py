@@ -48,6 +48,7 @@ class RegisterTests(APITestCase):
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 200)
         self.assertEqual(self.client.post("/api/auth/logout/").status_code, 200)
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+        self.assertEqual(self.client.get(path).json()["message"], "Already verified, you can log in.")
         User.objects.filter(username="271000999").update(is_active=False)
         self.assertEqual(self.client.get(path).status_code, 400)
 

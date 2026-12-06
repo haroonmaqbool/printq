@@ -2,28 +2,12 @@
 
 import django.utils.timezone
 from django.db import migrations, models
-from django.db.models import F, Value
-from django.db.models.functions import Replace
-
-
-def update_old_pickup_messages(apps, schema_editor):
-    notifications = apps.get_model("notifications", "Notification").objects.using(schema_editor.connection.alias)
-    for shop, old_name, new_name in [
-        ("sinclair", "E Block", "Sinclair"),
-        ("cafe_store", "Cafe Store", "Cafe Shop"),
-    ]:
-        old_suffix = f" is ready for pickup at {old_name}."
-        new_suffix = f" is ready for pickup at {new_name}."
-        notifications.filter(
-            order__pickup_shop=shop, user_id=F("order__student_id"), message__endswith=old_suffix,
-        ).update(message=Replace("message", Value(old_suffix), Value(new_suffix)))
 
 
 class Migration(migrations.Migration):
 
     dependencies = [
         ("orders", "0004_pickup_shop_labels"),
-        ("notifications", "0001_initial"),
     ]
 
     operations = [
@@ -46,5 +30,4 @@ class Migration(migrations.Migration):
             name="price",
             field=models.DecimalField(decimal_places=2, max_digits=14),
         ),
-        migrations.RunPython(update_old_pickup_messages, migrations.RunPython.noop),
     ]

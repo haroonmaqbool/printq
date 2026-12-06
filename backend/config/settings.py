@@ -109,7 +109,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "NUM_PROXIES": int(os.getenv("API_NUM_PROXIES", "0")),
-    "DEFAULT_THROTTLE_RATES": {"login": "30/min", "verification_mail": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {"login": "100/min", "verification_mail": "30/hour"},
 }
 
 CORS_ALLOWED_ORIGINS = [FRONTEND_URL]

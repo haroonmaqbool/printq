@@ -36,7 +36,6 @@ class VerificationMailThrottle(AnonRateThrottle):
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([VerificationMailThrottle])
 def register(request):
     serializer = RegisterSerializer(data=request.data)
     with transaction.atomic():
@@ -77,6 +76,8 @@ def verify_email(request, uid, token):
             user.refresh_from_db()
         if user.is_active:
             return Response({"message": "Email verified, you can log in now."})
+    if user is not None and user.is_active:
+        return Response({"message": "Already verified, you can log in."})
     return Response({"detail": "This link is invalid or expired."}, status=status.HTTP_400_BAD_REQUEST)
 
 
