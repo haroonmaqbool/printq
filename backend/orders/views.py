@@ -1,6 +1,7 @@
 # PrintQ - CSCS342 Web Application Development
 # Haroon Maqbool (271047778), Muhammad Bin Saleem (271048371)
 
+from django.db import transaction
 from django.http import FileResponse, Http404
 from rest_framework import status
 from rest_framework.decorators import action
@@ -8,6 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from handouts.models import Handout
 from notifications.notify import notify_shop
 
 from .models import Order, orders_for
@@ -21,6 +23,8 @@ class OrderViewSet(ModelViewSet):
 
     def get_queryset(self):
         orders = Order.objects.select_related("student", "handout")
+        if self.action == "list" and self.request.query_params.get("status"):
+            orders = orders.filter(status=self.request.query_params["status"])
         return orders_for(self.request.user, orders)
 
     def create(self, request, *args, **kwargs):
@@ -28,8 +32,18 @@ class OrderViewSet(ModelViewSet):
             raise PermissionDenied("Only students can place orders.")
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order = serializer.save()
-        notify_shop(f"New order #{order.id} (token {order.token})", order)
+        order = None
+        try:
+            with transaction.atomic():
+                handout = serializer.validated_data.get("handout")
+                if handout and not Handout.objects.filter(pk=handout.pk).exists():
+                    raise ValidationError({"handout": "This handout is no longer available."})
+                order = serializer.save()
+                notify_shop(f"New order #{order.id} (token {order.token})", order)
+        except Exception:
+            if order and order.file:
+                order.file.delete(save=False)
+            raise
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def get_changeable_order(self):
@@ -41,20 +55,24 @@ class OrderViewSet(ModelViewSet):
         return order
 
     def update(self, request, *args, **kwargs):
-        order = self.get_changeable_order()
-        previous_shop = order.pickup_shop
-        serializer = self.get_serializer(order, data=request.data)
-        serializer.is_valid(raise_exception=True)
-        saved = serializer.save()
-        if saved.pickup_shop != previous_shop:
-            notify_shop(f"{saved} was moved to your shop.", saved)
+        data = request.data
+        with transaction.atomic():
+            order = self.get_changeable_order()
+            previous_shop = order.pickup_shop
+            serializer = self.get_serializer(order, data=data)
+            serializer.is_valid(raise_exception=True)
+            saved = serializer.save()
+            if saved.pickup_shop != previous_shop:
+                notify_shop(f"{saved} was moved to your shop.", saved)
         return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):
-        order = self.get_changeable_order()
-        if order.file:
-            order.file.delete(save=False)  # remove the PDF from disk
-        order.delete()
+        with transaction.atomic():
+            order = self.get_changeable_order()
+            order.delete()
+            if order.file:
+                storage, name = order.file.storage, order.file.name
+                transaction.on_commit(lambda: storage.delete(name), robust=True)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"])

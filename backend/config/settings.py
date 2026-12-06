@@ -74,6 +74,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        # Take the write lock before reading state inside a write transaction.
+        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
     }
 }
 
@@ -106,9 +108,14 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "NUM_PROXIES": int(os.getenv("API_NUM_PROXIES", "0")),
+    "DEFAULT_THROTTLE_RATES": {"login": "30/min", "verification_mail": "10/hour"},
 }
 
 CORS_ALLOWED_ORIGINS = [FRONTEND_URL]
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 # emails print in the terminal unless Gmail details are set in .env
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")

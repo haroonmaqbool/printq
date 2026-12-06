@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, { method = "GET", body, token, onUnauthorized, download = false } = {}) {
+export async function apiRequest(path, { method = "GET", body, token, onUnauthorized, download = false, signal } = {}) {
   const headers = new Headers({ Accept: download ? "*/*" : "application/json" });
   if (token) headers.set("Authorization", `Token ${token}`);
   // files are sent as FormData, everything else as JSON
@@ -29,6 +29,7 @@ export async function apiRequest(path, { method = "GET", body, token, onUnauthor
       method,
       headers,
       body: isForm ? body : JSON.stringify(body),
+      signal,
     });
   } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
@@ -41,15 +42,25 @@ export async function apiRequest(path, { method = "GET", body, token, onUnauthor
     return { blob: await response.blob(), disposition: response.headers.get("Content-Disposition") };
   }
 
-  // 204 (after a delete) has no body
+  // 204 (after a delete) has no body.
   const isJson = response.headers.get("Content-Type")?.includes("application/json");
-  const data = response.status !== 204 && isJson ? await response.json() : null;
+  let data = null;
+  if (response.status !== 204 && isJson) {
+    try {
+      data = await response.json();
+    } catch {
+      throw new ApiError(response.status, "The server response could not be read. Please try again.");
+    }
+  }
 
   if (!response.ok) {
     // DRF sends {"detail": "..."} or {"field": ["error"]}
     const { detail, non_field_errors, ...fields } = data && !Array.isArray(data) ? data : {};
     const message = detail || non_field_errors?.[0] || "Something went wrong. Please try again.";
     throw new ApiError(response.status, message, fields);
+  }
+  if (response.status !== 204 && data === null) {
+    throw new ApiError(response.status, "The server returned an unexpected response. Please try again.");
   }
   return data;
 }

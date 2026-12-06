@@ -3,6 +3,7 @@
 
 from django.contrib.auth.models import User
 from django.db import models
+from django.utils import timezone
 
 # each print shop signs in with its own account, the username tells us which shop it is
 SHOP_LOGINS = {"sblock": "s_block", "sinclair": "sinclair", "cafestore": "cafe_store"}
@@ -20,6 +21,11 @@ def orders_for(user, orders):
         return orders.filter(student=user)
     shop = shop_of(user)
     return orders.filter(pickup_shop=shop) if shop else orders.none()
+
+
+class DailyPickupSequence(models.Model):
+    day = models.DateField(primary_key=True)
+    last_token = models.PositiveIntegerField()
 
 
 class Order(models.Model):
@@ -59,7 +65,7 @@ class Order(models.Model):
     need_by = models.DateTimeField()
     pickup_shop = models.CharField(max_length=20, choices=SHOP_CHOICES, default="s_block")
 
-    price = models.DecimalField(max_digits=12, decimal_places=2)  # always calculated on the server
+    price = models.DecimalField(max_digits=14, decimal_places=2)  # always calculated on the server
     token = models.PositiveIntegerField()  # restarts from 1 every day
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
 
@@ -69,7 +75,7 @@ class Order(models.Model):
     printing_started_at = models.DateTimeField(null=True, blank=True)
     ready_at = models.DateTimeField(null=True, blank=True)
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

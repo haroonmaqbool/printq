@@ -8,9 +8,11 @@
 import random
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 
 from handouts.models import Handout
@@ -214,7 +216,10 @@ def printing_minutes(order):
 class Command(BaseCommand):
     help = "Create demo users, handouts and orders"
 
+    @transaction.atomic
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError("Demo accounts may only be created with DEBUG=True.")
         if User.objects.filter(username="sblock").exists():
             self.stdout.write("Demo data already exists (user 'sblock' found). Nothing done.")
             return

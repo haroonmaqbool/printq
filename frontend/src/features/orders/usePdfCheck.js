@@ -11,30 +11,33 @@ const maxPdfSize = 10 * 1024 * 1024; // 10 MB, same limit as Django
 
 export function usePdfCheck(file) {
   const { request } = useAuth();
-  const [pages, setPages] = useState(null);
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0); // retry() adds 1, which checks again
 
   useEffect(() => {
-    setPages(null);
-    setError(null);
-    setLoading(false);
     if (!file) return;
     if (file.size > maxPdfSize) {
-      setError(new ApiError(400, "Choose a PDF no larger than 10 MB."));
+      setResult({ file, attempt, error: new ApiError(400, "Choose a PDF no larger than 10 MB.") });
       return;
     }
-    let stopped = false; // ignore the answer if another file was chosen meanwhile
-    setLoading(true);
+    const controller = new AbortController();
     const body = new FormData();
     body.append("file", file);
-    request("/orders/check-pdf/", { method: "POST", body })
-      .then((data) => { if (!stopped) setPages(data.total_pages); })
-      .catch((err) => { if (!stopped) setError(err); })
-      .finally(() => { if (!stopped) setLoading(false); });
-    return () => { stopped = true; };
+    request("/orders/check-pdf/", { method: "POST", body, signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setResult({ file, attempt, pages: data.total_pages });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setResult({ file, attempt, error });
+      });
+    return () => controller.abort();
   }, [file, attempt, request]);
 
-  return { pages, error, loading, retry: () => setAttempt((value) => value + 1) };
+  const current = result?.file === file && result.attempt === attempt ? result : null;
+  return {
+    pages: current?.pages ?? null,
+    error: current?.error ?? null,
+    loading: Boolean(file && !current),
+    retry: () => setAttempt((value) => value + 1),
+  };
 }

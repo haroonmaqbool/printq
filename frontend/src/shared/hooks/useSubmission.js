@@ -3,14 +3,16 @@
 //
 // Hook for submitting a form: shows "pending" while saving and keeps the error to show.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export function useSubmission() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
+  const inFlight = useRef(false);
 
   async function submit(action) {
-    if (pending) return; // ignore a second click while saving
+    if (inFlight.current) return;
+    inFlight.current = true;
     setPending(true);
     setError(null);
     try {
@@ -18,6 +20,7 @@ export function useSubmission() {
     } catch (failure) {
       setError(failure);
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }
